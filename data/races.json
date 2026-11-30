@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-23T04:58:39.880Z",
+ "updated": "2026-11-30T05:28:02.836Z",
  "note": "資料整理自公開賽事行事曆網站，以主辦單位公告為準。",
  "meta": {
   "sources": {
@@ -7,7 +7,7 @@
     "name": "全統運動報名網",
     "url": "https://www.ctrun.com.tw/",
     "ok": true,
-    "count": 15,
+    "count": 16,
     "sample": [
      {
       "name": "2027 ZEPRO RUN全國半程馬拉松 新北場",
@@ -65,111 +65,38 @@
     "name": "運動筆記",
     "url": "https://running.biji.co/?q=competition",
     "ok": true,
-    "count": 137,
+    "count": 156,
     "sample": [
      {
-      "name": "2027 富邦人壽高雄馬拉松 DAY 2",
+      "name": "2027 渣打公益臺北馬拉松",
       "date": "2027-01-10",
-      "city": "高雄市",
-      "dist": [
-       "42.195K",
-       "21.0975K"
-      ],
-      "status": "tbd"
-     },
-     {
-      "name": "2026 Garmin Run 馬拉松系列賽 - 臺北站",
-      "date": "2026-11-29",
       "city": "臺北市",
       "dist": [
-       "21K",
-       "10K",
-       "5K"
+       "42.195K",
+       "21.0975K",
+       "12K",
+       "3K"
+      ],
+      "status": "closed"
+     },
+     {
+      "name": "2026 LAVAKIDS 大鵬灣小鐵人賽",
+      "date": "2026-12-05",
+      "city": "屏東縣",
+      "dist": [
+       "7.2K",
+       "6.3K"
       ],
       "status": "closed"
      }
     ]
    }
   },
-  "total": 151,
-  "newCount": 22,
+  "total": 171,
+  "newCount": 23,
   "merged": 13
  },
  "races": [
-  {
-   "id": "rthz4ur",
-   "name": "玩野樂園",
-   "date": "2026-11-27",
-   "city": "桃園市",
-   "region": "北部",
-   "place": "",
-   "dist": [
-    "50K",
-    "20K",
-    "10K",
-    "5K"
-   ],
-   "type": "其他",
-   "status": "tbd",
-   "deadline": "",
-   "sources": [
-    {
-     "key": "biji",
-     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13122",
-     "name": "玩野樂園"
-    }
-   ],
-   "firstSeen": "2026-11-14"
-  },
-  {
-   "id": "r1fqin55",
-   "name": "2026 Garmin Run 馬拉松系列賽 - 臺北站",
-   "date": "2026-11-29",
-   "city": "臺北市",
-   "region": "北部",
-   "place": "",
-   "dist": [
-    "21K",
-    "10K",
-    "5K"
-   ],
-   "type": "路跑",
-   "status": "closed",
-   "deadline": "",
-   "sources": [
-    {
-     "key": "biji",
-     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13073",
-     "name": "2026 Garmin Run 馬拉松系列賽 - 臺北站"
-    }
-   ],
-   "firstSeen": "2026-11-14"
-  },
-  {
-   "id": "r1gpbtvy",
-   "name": "2026台南秋季馬拉松",
-   "date": "2026-11-29",
-   "city": "臺南市",
-   "region": "南部",
-   "place": "",
-   "dist": [
-    "42.195K",
-    "21K",
-    "13K",
-    "6K"
-   ],
-   "type": "路跑",
-   "status": "closed",
-   "deadline": "",
-   "sources": [
-    {
-     "key": "biji",
-     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=12923",
-     "name": "2026台南秋季馬拉松"
-    }
-   ],
-   "firstSeen": "2026-11-14"
-  },
   {
    "id": "r1gatxi7",
    "name": "2026 LAVAKIDS 大鵬灣小鐵人賽",
@@ -1252,8 +1179,8 @@
     "5K"
    ],
    "type": "越野跑",
-   "status": "",
-   "deadline": "2026-11-26",
+   "status": "closed",
+   "deadline": "",
    "sources": [
     {
      "key": "biji",
@@ -1909,6 +1836,31 @@
    "firstSeen": "2026-11-14"
   },
   {
+   "id": "r1qtjju7",
+   "name": "2027 CTAU超馬系列賽 - 最終站 臺北超級馬拉松",
+   "date": "2027-02-19",
+   "city": "臺北市",
+   "region": "北部",
+   "place": "",
+   "dist": [
+    "160K",
+    "100K",
+    "80K",
+    "50K"
+   ],
+   "type": "路跑",
+   "status": "",
+   "deadline": "2027-01-18",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13258",
+     "name": "2027 CTAU超馬系列賽 - 最終站 臺北超級馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
+  },
+  {
    "id": "r1hsceez",
    "name": "2027年台南全國鐵人三項錦標賽",
    "date": "2027-02-20",
@@ -1922,8 +1874,8 @@
     "5.8K"
    ],
    "type": "鐵人三項",
-   "status": "tbd",
-   "deadline": "",
+   "status": "",
+   "deadline": "2027-01-08",
    "sources": [
     {
      "key": "biji",
@@ -2817,6 +2769,32 @@
    "firstSeen": "2026-11-14"
   },
   {
+   "id": "rp5frgh",
+   "name": "2027 第十一屆馬祖北竿硬地超級馬拉松",
+   "date": "2027-03-19",
+   "city": "連江縣",
+   "region": "離島",
+   "place": "",
+   "dist": [
+    "50K",
+    "25K",
+    "12.5K",
+    "5K",
+    "4K"
+   ],
+   "type": "路跑",
+   "status": "",
+   "deadline": "2026-12-24",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13257",
+     "name": "2027 第十一屆馬祖北竿硬地超級馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
+  },
+  {
    "id": "r1j6kx3u",
    "name": "2027宜蘭中山香香節",
    "date": "2027-03-20",
@@ -2840,6 +2818,32 @@
     }
    ],
    "firstSeen": "2026-11-14"
+  },
+  {
+   "id": "r1ng5ett",
+   "name": "第十一屆馬祖北竿 硬地超級馬拉松",
+   "date": "2027-03-20",
+   "city": "連江縣",
+   "region": "離島",
+   "place": "北竿綜合運動場(連江縣北竿鄉)",
+   "dist": [
+    "50K",
+    "25K",
+    "12.5K",
+    "5K",
+    "4K"
+   ],
+   "type": "路跑",
+   "status": "open",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "ctrun",
+     "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=377",
+     "name": "第十一屆馬祖北竿 硬地超級馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
   },
   {
    "id": "r1yuqor1",
@@ -3242,6 +3246,50 @@
    "firstSeen": "2026-11-14"
   },
   {
+   "id": "rpt1mio",
+   "name": "2027 威茲航空米蘭馬拉松",
+   "date": "2027-04-04",
+   "city": "",
+   "region": "",
+   "place": "",
+   "dist": [
+    "42.195K"
+   ],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13260",
+     "name": "2027 威茲航空米蘭馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
+  },
+  {
+   "id": "rw0qkf7",
+   "name": "2027 巴黎馬拉松",
+   "date": "2027-04-04",
+   "city": "",
+   "region": "",
+   "place": "",
+   "dist": [
+    "42.195K"
+   ],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13259",
+     "name": "2027 巴黎馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
+  },
+  {
    "id": "r3ls8mr",
    "name": "2027 IRONKIDS 澎湖國際小鐵人三項賽",
    "date": "2027-04-10",
@@ -3287,6 +3335,28 @@
     }
    ],
    "firstSeen": "2026-11-14"
+  },
+  {
+   "id": "r1sqr1xr",
+   "name": "2027 鹿特丹馬拉松",
+   "date": "2027-04-10",
+   "city": "",
+   "region": "",
+   "place": "",
+   "dist": [
+    "42.195K"
+   ],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13261",
+     "name": "2027 鹿特丹馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
   },
   {
    "id": "rp2qstl",
@@ -3486,6 +3556,73 @@
    "firstSeen": "2026-11-14"
   },
   {
+   "id": "ryjouu9",
+   "name": "2027 曼徹斯特馬拉松",
+   "date": "2027-04-18",
+   "city": "",
+   "region": "",
+   "place": "",
+   "dist": [
+    "42.195K"
+   ],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13264",
+     "name": "2027 曼徹斯特馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
+  },
+  {
+   "id": "rugemz0",
+   "name": "2027 第37屆富士五湖超級馬拉松",
+   "date": "2027-04-18",
+   "city": "",
+   "region": "",
+   "place": "",
+   "dist": [
+    "120K",
+    "100K"
+   ],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13262",
+     "name": "2027 第37屆富士五湖超級馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
+  },
+  {
+   "id": "rwq0mj",
+   "name": "2027 維也納城市馬拉松",
+   "date": "2027-04-18",
+   "city": "也納城市",
+   "region": "海外",
+   "place": "",
+   "dist": [
+    "42.195K"
+   ],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13263",
+     "name": "2027 維也納城市馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
+  },
+  {
    "id": "rykmdns",
    "name": "2027新北市鐵道馬拉松接力賽",
    "date": "2027-04-18",
@@ -3506,6 +3643,50 @@
     }
    ],
    "firstSeen": "2026-11-14"
+  },
+  {
+   "id": "ro7q9ej",
+   "name": "2027 波士頓馬拉松",
+   "date": "2027-04-19",
+   "city": "",
+   "region": "",
+   "place": "",
+   "dist": [
+    "42.195K"
+   ],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13265",
+     "name": "2027 波士頓馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
+  },
+  {
+   "id": "r1953l7w",
+   "name": "2027 TCS 倫敦馬拉松 TCS London Marathon",
+   "date": "2027-04-24",
+   "city": "",
+   "region": "",
+   "place": "",
+   "dist": [
+    "42.195K"
+   ],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13266",
+     "name": "2027 TCS 倫敦馬拉松 TCS London Marathon"
+    }
+   ],
+   "firstSeen": "2026-11-30"
   },
   {
    "id": "r1jors4v",
@@ -3534,6 +3715,140 @@
    "firstSeen": "2026-11-14"
   },
   {
+   "id": "r1emelgv",
+   "name": "守護童心・健走十八尖山（兒保日宣導健走活動）",
+   "date": "2027-04-24",
+   "city": "新竹市",
+   "region": "北部",
+   "place": "",
+   "dist": [],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13269",
+     "name": "守護童心・健走十八尖山（兒保日宣導健走活動）"
+    }
+   ],
+   "firstSeen": "2026-11-30"
+  },
+  {
+   "id": "rqkxlmc",
+   "name": "2027 漢堡馬拉松 Haspa Marathon Hamburg",
+   "date": "2027-04-25",
+   "city": "",
+   "region": "",
+   "place": "",
+   "dist": [
+    "42.195K",
+    "42K",
+    "21K"
+   ],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13267",
+     "name": "2027 漢堡馬拉松 Haspa Marathon Hamburg"
+    }
+   ],
+   "firstSeen": "2026-11-30"
+  },
+  {
+   "id": "rqw9buv",
+   "name": "2027 馬德里馬拉松",
+   "date": "2027-04-25",
+   "city": "",
+   "region": "",
+   "place": "",
+   "dist": [
+    "42.195K",
+    "21K"
+   ],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13268",
+     "name": "2027 馬德里馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
+  },
+  {
+   "id": "r1snd7xz",
+   "name": "2027 布拉格馬拉松",
+   "date": "2027-05-01",
+   "city": "",
+   "region": "",
+   "place": "",
+   "dist": [
+    "42.195K"
+   ],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13270",
+     "name": "2027 布拉格馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
+  },
+  {
+   "id": "r62v6bl",
+   "name": "2027 哥本哈根馬拉松",
+   "date": "2027-05-09",
+   "city": "",
+   "region": "",
+   "place": "",
+   "dist": [
+    "42.195K"
+   ],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13271",
+     "name": "2027 哥本哈根馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
+  },
+  {
+   "id": "rbay6p1",
+   "name": "2027 日內瓦馬拉松",
+   "date": "2027-05-09",
+   "city": "",
+   "region": "",
+   "place": "",
+   "dist": [
+    "42.195K",
+    "21K"
+   ],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13272",
+     "name": "2027 日內瓦馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
+  },
+  {
    "id": "rqk05xa",
    "name": "臺北市第二十四屆舒跑杯路跑賽",
    "date": "2027-05-09",
@@ -3555,6 +3870,29 @@
     }
    ],
    "firstSeen": "2026-11-14"
+  },
+  {
+   "id": "r1n9go3d",
+   "name": "2027 長城馬拉松",
+   "date": "2027-05-15",
+   "city": "天津市",
+   "region": "海外",
+   "place": "",
+   "dist": [
+    "42.195K",
+    "21K"
+   ],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13273",
+     "name": "2027 長城馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
   },
   {
    "id": "r1uri7z9",
@@ -3582,6 +3920,28 @@
    "firstSeen": "2026-11-14"
   },
   {
+   "id": "rdfgftx",
+   "name": "2027 開普敦馬拉松",
+   "date": "2027-05-22",
+   "city": "",
+   "region": "",
+   "place": "",
+   "dist": [
+    "42.195K"
+   ],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13274",
+     "name": "2027 開普敦馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
+  },
+  {
    "id": "r91ti4s",
    "name": "2027中興新村半程馬拉松",
    "date": "2027-05-23",
@@ -3605,6 +3965,103 @@
     }
    ],
    "firstSeen": "2026-11-14"
+  },
+  {
+   "id": "r1wjrr6f",
+   "name": "2027將軍漁港馬拉松",
+   "date": "2027-05-23",
+   "city": "臺南市",
+   "region": "南部",
+   "place": "",
+   "dist": [
+    "42K",
+    "21K",
+    "10K",
+    "5K"
+   ],
+   "type": "路跑",
+   "status": "",
+   "deadline": "2027-04-23",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13278",
+     "name": "2027將軍漁港馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
+  },
+  {
+   "id": "r1adq3lk",
+   "name": "2027 里約熱內盧馬拉松",
+   "date": "2027-05-27",
+   "city": "",
+   "region": "",
+   "place": "",
+   "dist": [
+    "42.195K",
+    "21K",
+    "10K",
+    "5K"
+   ],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13277",
+     "name": "2027 里約熱內盧馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
+  },
+  {
+   "id": "rathz2p",
+   "name": "2027 斯德哥爾摩馬拉松",
+   "date": "2027-05-29",
+   "city": "",
+   "region": "",
+   "place": "",
+   "dist": [
+    "42.195K"
+   ],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13275",
+     "name": "2027 斯德哥爾摩馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
+  },
+  {
+   "id": "r1c349ni",
+   "name": "2027 愛丁堡馬拉松",
+   "date": "2027-05-30",
+   "city": "",
+   "region": "",
+   "place": "",
+   "dist": [
+    "42.195K",
+    "21K",
+    "10K",
+    "5K"
+   ],
+   "type": "路跑",
+   "status": "tbd",
+   "deadline": "",
+   "sources": [
+    {
+     "key": "biji",
+     "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13276",
+     "name": "2027 愛丁堡馬拉松"
+    }
+   ],
+   "firstSeen": "2026-11-30"
   },
   {
    "id": "r7r52up",
