@@ -206,6 +206,11 @@ a.rowcard{text-decoration:none;color:var(--ink)}
 .workout-restpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--safe-b));z-index:44;display:flex;align-items:center;gap:6px;
   padding:6px 6px 6px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:calc(100% - 32px)}
 .workout-restpill.padup{display:none}
+body.workout-flash::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;box-shadow:inset 0 0 0 10px var(--acc2-ink);animation:workout-flash .5s ease-in-out infinite alternate}
+@keyframes workout-flash{from{opacity:1}to{opacity:.2}}
+.workout-restpill.final{background:var(--acc2-ink);border-color:transparent}
+.workout-restpill.final .workout-restpill-t{color:var(--bg);font-size:var(--fs-xl)}
+.pad .st .rest.final{background:var(--acc2-ink);border-color:transparent;color:var(--bg);font-weight:700}
 .workout-restpill.withtab{bottom:calc(84px + var(--safe-b))}
 body.workout-resting .shell:not(.padopen){padding-bottom:calc(150px + var(--safe-b))}
 .workout-restpill-t{font-size:var(--fs-base);font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap;margin-right:2px}
@@ -434,6 +439,15 @@ details.how{margin-top:8px}details.how summary{font-size:var(--fs-sm);color:var(
 .meal .m{flex:1;min-width:0;font-size:var(--fs-sm);color:var(--ink2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.meal .m.none{color:var(--mut)}
 .meal .k{font-size:var(--fs-md);font-variant-numeric:tabular-nums;width:52px;text-align:right;flex:none}
 .meal .mm{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;color:inherit;min-height:44px}
+.diet-daybar{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.diet-daypick{position:relative;flex:0 1 auto;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:var(--fs-base);font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap}
+.diet-daypick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer}
+.diet-daybar .link{margin-left:auto;font-size:var(--fs-md)}
+.diet-daybar .daybtn{width:44px;height:44px;flex:none}
+.diet-hit{cursor:pointer;outline:none}
+.diet-hit:focus-visible{stroke:var(--acc);stroke-width:2}
+.diet-camtip{display:flex;gap:10px;align-items:flex-start;font-size:var(--fs-sm);color:var(--ink2);background:var(--acc-soft);border-radius:var(--r2);padding:10px 12px;margin:0 0 10px;line-height:1.5}
+.diet-camtip span{flex:1}
 .daybtn{width:36px;height:36px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:var(--fs-lg);color:var(--ink2);font-weight:400}
 .daybtn[disabled]{opacity:.35}
 .fe{margin-bottom:8px}.fe .t{display:flex;align-items:baseline;gap:8px}.fe .t b{flex:1;font-size:var(--fs-base);font-weight:600}.fe .kc{font-size:var(--fs-sm);color:var(--ink2);white-space:nowrap}
@@ -609,7 +623,7 @@ details.how{margin-top:8px}details.how summary{font-size:var(--fs-sm);color:var(
    M1：手機版介面、重訓逐組輸入、內建動作教學
    M2：HYROX、間歇與混合健身改版、賽事、週報
    ============================================================ */
-const APP = { beta:true, ver:"m4-beta.32" };
+const APP = { beta:true, ver:"m4-beta.34" };
 
 const SPORTS = {
   strength:{ n:"重量訓練", ico:"🏋️" },
@@ -1623,7 +1637,9 @@ function excCard(x,xi){
     r.appendChild(el("span",{class:"last"},ls?"上次\n"+ls.w+"×"+ls.reps:""));
     const ok=el("button",{class:"ok","aria-pressed":String(!!s.done)},"✓");
     ok.addEventListener("click",()=>{ s.done=!s.done; s.t=true;
-      if(s.done&&s.w!==""&&s.reps!=="") nextCell(); renderLog(); });
+      if(s.done&&s.w!==""&&s.reps!=="") nextCell();
+      if(s.done&&!rest.t) startRest(90);            // 打勾完成一組也開始休息倒數（跟「下一組」一樣）
+      renderLog(); });
     r.appendChild(ok);
     c.appendChild(r);
   });
@@ -1965,13 +1981,20 @@ function restTick(away){
     const late=-ms>3000;
     stopRest();
     if(late) toast("休息已經結束（"+mmss(Math.round(-ms/1000))+" 前）");
-    else { if(Beep.on()) Beep.play("end"); toast("休息結束"); }
+    else { if(Beep.on()) Beep.play("end"); toast("休息結束"); restFlash(true); clearTimeout(rest.flashT); rest.flashT=setTimeout(()=>restFlash(false),1600); }
     renderPad(); return;
   }
+  restFlash(left<=5);
   if(left<=5 && !rest.beeped[left] && -(ms-left*1000)<600 && Beep.on() && !document.hidden){ rest.beeped[left]=1; Beep.play("tick"); }
   if(changed) { renderRestPill(); if(KP.ex>=0) { const b=$("#pad .st .rest"); if(b) b.textContent="⏱ 休息 "+mmss(left); } }
 }
-function stopRest(){ if(rest.t){ clearInterval(rest.t); rest.t=null; } rest.left=0; rest.end=0; renderRestPill(); }
+function stopRest(){ if(rest.t){ clearInterval(rest.t); rest.t=null; } rest.left=0; rest.end=0; restFlash(false); renderRestPill(); }
+/* 最後 5 秒：畫面邊框閃爍、倒數數字變大變色（音樂大聲或靜音模式也看得到） */
+function restFlash(on){
+  document.body.classList.toggle("workout-flash",!!on);
+  const p=$("#restpill"); if(p) p.classList.toggle("final",!!on);
+  const r=$("#pad .st .rest"); if(r) r.classList.toggle("final",!!on);
+}
 /* 休息中的浮動條：鍵盤收起或切到教學頁也看得到 */
 function renderRestPill(){
   let b=$("#restpill");
@@ -1998,7 +2021,7 @@ const Beep={
   unlock(){
     try{
       if(!this.ctx){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return; this.ctx=new C(); }
-      if(this.ctx.state==="suspended") this.ctx.resume();
+      if(this.ctx.state!=="running") this.ctx.resume();   // suspended 或 Safari 的 interrupted（被其他 App 搶走音訊）
       /* 在使用者點擊時先播一段無聲，iOS 才允許之後自動發聲 */
       const b=this.ctx.createBuffer(1,1,22050), s=this.ctx.createBufferSource(); s.buffer=b; s.connect(this.ctx.destination); s.start(0);
     }catch(e){}
@@ -2006,14 +2029,14 @@ const Beep={
   session(t){ try{ if(navigator.audioSession) navigator.audioSession.type=t; }catch(e){} },
   play(kind){
     try{
-      if(!this.ctx) return; if(this.ctx.state==="suspended") this.ctx.resume();
+      if(!this.ctx) return; if(this.ctx.state!=="running") this.ctx.resume();
       this.session("transient"); clearTimeout(this._t);
       const c=this.ctx, now=c.currentTime+0.02;
-      const tone=(f,at,dur,vol)=>{ const o=c.createOscillator(), g=c.createGain(); o.type="sine"; o.frequency.value=f;
+      const tone=(f,at,dur,vol,type)=>{ const o=c.createOscillator(), g=c.createGain(); o.type=type||"sine"; o.frequency.value=f;
         g.gain.setValueAtTime(0.0001,at); g.gain.exponentialRampToValueAtTime(vol,at+0.015); g.gain.exponentialRampToValueAtTime(0.0001,at+dur);
         o.connect(g); g.connect(c.destination); o.start(at); o.stop(at+dur+0.02); };
-      if(kind==="end"){ tone(1047,now,0.18,0.5); tone(1319,now+0.22,0.35,0.5); }
-      else tone(880,now,0.12,0.4);
+      if(kind==="end"){ tone(1568,now,0.16,0.9,"square"); tone(1568,now+0.2,0.16,0.9,"square"); tone(2093,now+0.4,0.45,0.9,"square"); }
+      else { tone(1760,now,0.09,0.8,"square"); tone(1760,now+0.16,0.09,0.8,"square"); }
       this._t=setTimeout(()=>this.session("auto"),kind==="end"?1500:1300);   // 連續嗶聲之間不恢復，避免音樂忽大忽小
     }catch(e){}
   }
@@ -2026,6 +2049,8 @@ const Awake={
   set(on){ this.want=on; if(on) this.get(); else if(this.lock){ try{ this.lock.release(); }catch(e){} this.lock=null; } }
 };
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ restTick(); Awake.get(); } });
+/* 在訓練紀錄頁或休息中，每次點擊都順便喚醒音訊（iOS 只允許在點擊時啟動），倒數到最後 5 秒才發得出聲音 */
+document.addEventListener("pointerdown",()=>{ if((view==="log"||rest.t)&&Beep.on()&&(!Beep.ctx||Beep.ctx.state!=="running")) Beep.unlock(); },true);
 
 /* ============================================================
    歷史
@@ -4345,12 +4370,23 @@ async function openScan(){
       txt=>{ const c=cleanCode(txt); if(!c||SCAN!==sc) return; if(navigator.vibrate) try{ navigator.vibrate(60); }catch(e){} stopScanner(); lookupBarcode(c); }, ()=>{});
     if(SCAN!==sc){ try{ await sc.stop(); }catch(e){} return; }
     st.textContent="把條碼放進框裡，對到會自動查詢";
+    if(IOS) b.insertBefore(camTip(),mf);
   }catch(e){
     if(MS.photo!==token) return; stopScanner(); cam.remove();
     const m=String(e&&e.message||e||"");
     st.textContent=/Permission|NotAllowed|denied/i.test(m)?"沒有相機權限。可以在瀏覽器設定允許相機，或改輸入條碼數字、用照片。"
       :"相機無法使用（"+m.slice(0,60)+"）。可以改輸入條碼數字或用照片。";
+    if(IOS) b.insertBefore(camTip(),mf);
   }
+}
+/* iOS Safari 只在這次開啟期間記得相機權限；改成網站設定「允許」就不會每次問（網頁本身沒辦法記住） */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function camTip(){
+  let off=false; try{ off=localStorage.getItem(KEY+".camTipOff")==="1"; }catch(e){}
+  const t=el("div",{class:"diet-camtip"}); if(off){ t.hidden=true; return t; }
+  t.appendChild(el("span",null,"每次都要按「允許」相機？點 Safari 網址列旁的頁面選單（「大小」或「⋯」）› 網站設定 › 相機，改成「允許」；或到 iPhone「設定 › App › Safari › 相機」改成「允許」。之後就不會再問。"));
+  const x=el("button",{class:"link",type:"button"},"知道了"); x.addEventListener("click",()=>{ try{ localStorage.setItem(KEY+".camTipOff","1"); }catch(e){} t.remove(); });
+  t.appendChild(x); return t;
 }
 /* 從照片解碼條碼（不用 AI）；找不到條碼就問要不要當成營養標示 */
 async function scanFromImage(data){
@@ -4996,8 +5032,8 @@ function macroGrid(m,g){
   return w;
 }
 /* 今天的熱量資料（首頁、飲食頁共用） */
-async function loadToday(){
-  const t0=today();
+async function loadToday(ds){
+  const t0=ds||today();
   const [days,day,P]=await Promise.all([Sparky.range(t0,t0),Sparky.day(t0),Sparky.prefs().catch(()=>null)]);
   const x=days[0]||{}, rate=P&&P.goal_mode==="weekly"?(Number(P.goal_mode_weekly_change_kg)||0):0;
   const D=dayEnergy(x,rate), eaten=num(x.eaten), target=effGoal(x);
@@ -5320,34 +5356,37 @@ function renderFood(){
     c.appendChild(el("div",{class:"sub",style:"font-size:var(--fs-xs)"},"金鑰只在連接時送出一次，由轉接程式加密保存；換手機或電腦用同一個 Google 帳號登入就會自動連上。"));
     v.appendChild(c); return;
   }
+  const ds=foodDay||today(), isToday=ds===today();
   const fcols=el("div",{class:"cols fcols"}), fA=el("div"), fB=el("div"); fcols.append(fA,fB); v.appendChild(fcols);
+  fA.appendChild(foodDayBar(ds));
   const card=el("div",{class:"card tcard"}); fA.appendChild(card); card.appendChild(el("div",{class:"sub",style:"margin:0"},"讀取中…"));
   // 拍照／搜尋
   const cta=el("div",{class:"cta"});
   const ph=el("button",{class:"btn pri"},"拍照"), fi=el("input",{type:"file",accept:"image/*",capture:"environment",hidden:""});
   ph.addEventListener("click",()=>fi.click());
-  fi.addEventListener("change",()=>{ const f=fi.files&&fi.files[0]; fi.value=""; if(!f) return; openAddSheet({tab:"food"}); startPhoto(f); });
+  fi.addEventListener("change",()=>{ const f=fi.files&&fi.files[0]; fi.value=""; if(!f) return; openAddSheet({tab:"food",date:ds}); startPhoto(f); });
   const up=el("button",{class:"btn"},"上傳照片"), ui=el("input",{type:"file",accept:"image/*",hidden:""});
   up.addEventListener("click",()=>ui.click());
-  ui.addEventListener("change",()=>{ const f=ui.files&&ui.files[0]; ui.value=""; if(!f) return; openAddSheet({tab:"food"}); startPhoto(f,{upload:true}); });
-  const se=el("button",{class:"btn"},"搜尋"); se.addEventListener("click",()=>{ openAddSheet({tab:"food"}); setTimeout(()=>{ const i=$("#ms-body input[type=search]"); if(i) i.focus(); },60); });
-  const bc=el("button",{class:"btn"},"掃條碼"); bc.addEventListener("click",()=>{ openAddSheet({tab:"food"}); setTimeout(openScan,0); });
+  ui.addEventListener("change",()=>{ const f=ui.files&&ui.files[0]; ui.value=""; if(!f) return; openAddSheet({tab:"food",date:ds}); startPhoto(f,{upload:true}); });
+  const se=el("button",{class:"btn"},"搜尋"); se.addEventListener("click",()=>{ openAddSheet({tab:"food",date:ds}); setTimeout(()=>{ const i=$("#ms-body input[type=search]"); if(i) i.focus(); },60); });
+  const bc=el("button",{class:"btn"},"掃條碼"); bc.addEventListener("click",()=>{ openAddSheet({tab:"food",date:ds}); setTimeout(openScan,0); });
   cta.append(ph,up,bc,se,fi,ui); fA.appendChild(cta);
   const pendHost=el("div"); fA.appendChild(pendHost); drawPendingCard(pendHost,openPendingFromPage);
   const meals=el("div"); fA.appendChild(meals);
   const week=el("div"); fB.appendChild(week);
   const seq=++foodSeq, t0=today(), start=dstr(new Date(Date.now()-6*864e5));
-  Promise.all([loadToday(),Sparky.range(start,t0)]).then(([T,days])=>{
+  Promise.all([loadToday(ds),Sparky.range(start,t0)]).then(([T,days])=>{
+    T.date=ds;
     if(seq!==foodSeq||view!=="food") return;
     card.innerHTML="";
-    if(T.D){ sub.textContent=(T.D.train?"運動日":"休息日")+" · 今天目標 "+kc(T.target)+" 大卡"; sub.hidden=false; }
+    if(T.D){ sub.textContent=(T.D.train?"運動日":"休息日")+" · "+(isToday?"今天目標 ":md(ds)+" 目標 ")+""+kc(T.target)+" 大卡"; sub.hidden=false; }
     const row=el("div",{class:"row"}); row.appendChild(el("span",{class:"num"},kc(T.eaten))); row.appendChild(el("span",{class:"u"},"/ "+kc(T.target)+" 大卡")); card.appendChild(row);
     card.appendChild(kcalBar(T.eaten,T.target,0));
     const left=T.target-T.eaten;
-    card.appendChild(el("div",{class:"sub"},(T.eaten>0?(left>=0?"還可以吃 "+kc(left)+" 大卡":"超過目標 "+kc(-left)+" 大卡"):"今天還沒有記飲食")
+    card.appendChild(el("div",{class:"sub"},(T.eaten>0?(left>=0?"還可以吃 "+kc(left)+" 大卡":"超過目標 "+kc(-left)+" 大卡"):(isToday?"今天還沒有記飲食":"這天沒有記飲食"))
       +(T.D&&T.D.burned>0?" · 基礎 "+kc(T.target-T.D.burned)+" ＋ 運動 "+kc(T.D.burned):"")));
     card.appendChild(macroGrid(T.m,T.g));
-    // 今天吃了（可切換日期、可編輯）
+    // 這一天吃了什麼（可編輯）
     foodMeals(meals,T);
     // 近 7 天
     secHead(week,"近 7 天","更多趨勢 ›",()=>go("stats",{tab:"trend"}));
@@ -5359,8 +5398,13 @@ function renderFood(){
       else svg.appendChild(svgEl("rect",{x,y:base-3,width:bw,height:3,fill:"var(--bar-dim)"}));
       if(g>0){ const y=base-g/mx*(base-6); svg.appendChild(svgEl("line",{x1:x-3,y1:y,x2:x+bw+3,y2:y,stroke:"var(--ink)","stroke-width":"2"})); }
       const tx=svgEl("text",{x:x+bw/2,y:H-4,"font-size":"12",fill:ds===t0?"var(--ink)":"var(--mut)","font-weight":ds===t0?"700":"400","text-anchor":"middle"});
-      tx.textContent=ds===t0?"今天":WD[new Date(ds+"T00:00:00").getDay()]; svg.appendChild(tx); });
+      tx.textContent=ds===t0?"今天":WD[new Date(ds+"T00:00:00").getDay()]; svg.appendChild(tx);
+      if(ds===(foodDay||t0)){ tx.setAttribute("fill","var(--acc)"); tx.setAttribute("font-weight","700"); }
+      const hit=svgEl("rect",{x:x-gap/2,y:0,width:bw+gap,height:H,fill:"transparent",class:"diet-hit",tabindex:"0",role:"button","aria-label":"看 "+md(ds)+" 的飲食"});
+      hit.addEventListener("click",()=>setFoodDay(ds)); hit.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); setFoodDay(ds); } });
+      svg.appendChild(hit); });
     week.appendChild(svg);
+    week.appendChild(el("div",{class:"sub",style:"margin:2px 0 0"},"點長條可以看那一天的飲食"));
     const lg=el("div",{class:"legend"}); const a=el("span",{class:"sw"},"吃進"); a.style.setProperty("--c","var(--bar)");
     const b=el("span",{class:"ln"},"當天目標（運動日較高）"); const c2=el("span",{class:"sw"},"超過目標"); c2.style.setProperty("--c","var(--acc2)"); lg.append(a,b,c2); week.appendChild(lg);
     const logged=days.filter(d=>num(d.eaten)>0);
@@ -5385,14 +5429,8 @@ function renderFood(){
 let foodDay=null;
 function foodMeals(host,T){
   host.innerHTML="";
-  const ds=foodDay||today(), isToday=ds===today();
-  const h=el("div",{class:"lab",style:"display:flex;align-items:center;gap:6px"});
-  h.appendChild(el("span",{style:"flex:1"},isToday?"今天吃了":mdw(ds)+" 吃了"));
-  const pv=el("button",{class:"daybtn","aria-label":"前一天"},"‹"), nx=el("button",{class:"daybtn","aria-label":"後一天"},"›");
-  pv.disabled=ds<=dstr(new Date(Date.now()-29*864e5)); nx.disabled=isToday;
-  const shift=d=>{ const x=new Date(ds+"T00:00:00"); x.setDate(x.getDate()+d); foodDay=dstr(x)>=today()?null:dstr(x); foodMeals(host,null); };
-  pv.addEventListener("click",()=>shift(-1)); nx.addEventListener("click",()=>shift(1));
-  h.append(pv,nx); host.appendChild(h);
+  const ds=(T&&T.date)||foodDay||today(), isToday=ds===today();
+  host.appendChild(el("div",{class:"lab"},isToday?"今天吃了":mdw(ds)+" 吃了"));
   const box=el("div"); host.appendChild(box);
   const draw=(entries,eaten)=>{
     box.innerHTML="";
@@ -5414,10 +5452,30 @@ function foodMeals(host,T){
     box.appendChild(mc);
     if(entries.length) box.appendChild(el("div",{class:"sub",style:"margin-top:6px"},"點一餐可以修改份量、換餐別或刪除"));
   };
-  if(T && isToday){ draw(T.entries,T.eaten); return; }
+  if(T){ draw(T.entries,T.eaten); return; }
   box.appendChild(el("div",{class:"sub",style:"margin:0"},"讀取中…"));
   Promise.all([Sparky.day(ds),Sparky.range(ds,ds)]).then(([day,rs])=>{ if(!box.isConnected) return; draw((day&&day.foodEntries)||[],num((rs[0]||{}).eaten)); })
     .catch(e=>{ box.innerHTML=""; box.appendChild(el("div",{class:"sub",style:"color:var(--crit)"},"讀不到這一天的紀錄："+(e.message||e))); });
+}
+/* 飲食頁的日期列：‹ 日期 ▾ ›，點日期跳出日曆；最多看 29 天前 */
+const FOOD_BACK=29;
+function setFoodDay(d){ const t=today(), min=dstr(new Date(Date.now()-FOOD_BACK*864e5)); if(!d||d>=t) d=null; else if(d<min) d=min;
+  if((d||null)===(foodDay||null)) return; foodDay=d; const y=window.scrollY||0; renderFood(); window.scrollTo(0,y); }
+function foodDayBar(ds){
+  const t=today(), isToday=ds===t, min=dstr(new Date(Date.now()-FOOD_BACK*864e5));
+  const bar=el("div",{class:"diet-daybar"});
+  const shift=n=>{ const x=new Date(ds+"T00:00:00"); x.setDate(x.getDate()+n); setFoodDay(dstr(x)); };
+  const pv=el("button",{class:"daybtn",type:"button","aria-label":"前一天"},"‹"); pv.disabled=ds<=min; pv.addEventListener("click",()=>shift(-1));
+  const nx=el("button",{class:"daybtn",type:"button","aria-label":"後一天"},"›"); nx.disabled=isToday; nx.addEventListener("click",()=>shift(1));
+  const pick=el("label",{class:"diet-daypick"});
+  pick.appendChild(el("span",null,mdw(ds)+(isToday?"（今天）":"")+" ▾"));
+  const inp=el("input",{type:"date",min,max:t,value:ds,"aria-label":"選擇日期"});
+  inp.addEventListener("change",()=>{ if(inp.value) setFoodDay(inp.value); });
+  pick.addEventListener("click",e=>{ if(e.target!==inp&&inp.showPicker){ try{ e.preventDefault(); inp.showPicker(); }catch(x){} } });
+  pick.appendChild(inp);
+  bar.append(pv,pick,nx);
+  if(!isToday){ const back=el("button",{class:"link",type:"button"},"回到今天"); back.addEventListener("click",()=>setFoodDay(null)); bar.appendChild(back); }
+  return bar;
 }
 /* 編輯一餐：改份量、換餐別、刪除；按「儲存變更」才寫回 Sparky */
 function openMealEdit(ds,meal,es,scale,allDay){
