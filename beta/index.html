@@ -623,7 +623,7 @@ details.how{margin-top:8px}details.how summary{font-size:var(--fs-sm);color:var(
    M1：手機版介面、重訓逐組輸入、內建動作教學
    M2：HYROX、間歇與混合健身改版、賽事、週報
    ============================================================ */
-const APP = { beta:true, ver:"m4-beta.34" };
+const APP = { beta:true, ver:"m4-beta.35" };
 
 const SPORTS = {
   strength:{ n:"重量訓練", ico:"🏋️" },
@@ -1318,7 +1318,9 @@ function openEntrySheet(e){
     const del=el("button",{class:"btn crit"},"刪除這筆");
     del.addEventListener("click",async()=>{
       if(!(await ask("刪除 "+md(e.date)+" 的"+SPORTS[e.sport].n+"紀錄？",{sub:"刪除後無法復原。",ok:"刪除",danger:true}))) return;
-      DB.entries=DB.entries.filter(x=>x.id!==e.id); DB.deleted[e.id]=Date.now(); save();
+      DB.entries=DB.entries.filter(x=>x.id!==e.id); DB.deleted[e.id]=Date.now();
+      if(e.src==="health") DB.sx[HealthImport.goneKey(e)]={gone:1,dur:num(e.duration),at:Date.now()};
+      save();
       SparkyEx.remove(e.id).catch(()=>{});
       closeSheet(); go(view);
     });
@@ -4901,7 +4903,18 @@ const HealthImport={
     return {id:"hk-"+x.id, sport, date:d, duration:Math.max(1,Math.round(num(x.duration_minutes))), rpe:null, note:"", data, src:"health",
       ext:{id:x.id,kcal:Math.round(num(x.calories_burned)),time:String(x.entry_time||"").slice(0,5)}, createdAt:new Date().toISOString()};
   },
-  same(a,b){ return a.date===b.date&&a.sport===b.sport&&a.ext&&b.ext&&a.ext.time&&a.ext.time===b.ext.time&&Math.abs(num(a.duration)-num(b.duration))<=2; },
+  /* 同一次運動：同日、同運動、時長差 3 分鐘內，而且開始時間差 5 分鐘內（沒有時間就看距離差 2% 內） */
+  same(a,b){
+    if(a.date!==b.date||a.sport!==b.sport||Math.abs(num(a.duration)-num(b.duration))>3) return false;
+    const mins=t=>{ const m=/^(\d{1,2}):(\d{2})/.exec(String(t||"")); return m?(+m[1])*60+(+m[2]):null; };
+    const ta=mins(a.ext&&a.ext.time), tb=mins(b.ext&&b.ext.time);
+    if(ta!=null&&tb!=null) return Math.abs(ta-tb)<=5;
+    const da=num(a.data&&a.data.dist), db=num(b.data&&b.data.dist);
+    return da>0&&db>0&&Math.abs(da-db)<=Math.max(da,db)*0.02;
+  },
+  goneKey(e){ return "hkgone:"+e.date+":"+e.sport+":"+((e.ext&&e.ext.time)||""); },
+  isGone(ne){ return Object.keys(DB.sx).some(k=>{ if(!k.startsWith("hkgone:"+ne.date+":"+ne.sport+":")) return false;
+    const t=k.split(":").slice(3).join(":"), g=DB.sx[k]; return this.same({date:ne.date,sport:ne.sport,duration:g.dur,ext:{time:t},data:{}},ne); }); },
   /* 之前已經帶進來的重複紀錄：留第一筆，其餘刪掉並留墓碑 */
   dedupe(){
     const hs=DB.entries.filter(e=>e.src==="health"), drop=new Set();
@@ -4912,24 +4925,44 @@ const HealthImport={
   },
   async sync(days){
     if(!Sparky.on()||Auth.offline||this._busy) return 0;
-    this._busy=true; let added=0;
+    this._busy=true; let added=0, replaced=0;
     const removed=this.dedupe();
     try{
       for(let i=days-1;i>=0;i--){
         const d=dstr(new Date(Date.now()-i*864e5));
         let list; try{ list=await SparkyEx.dayEntries(d); }catch(e){ if(i===days-1) throw e; continue; }
+        const live=[];                                   // Sparky 上這天目前的 Apple 健康運動
         for(const x of list){
           if(!x||!x.id||!this.isHealth(x)) continue;
-          const sport=this.sportOf(x); if(!sport) continue;
-          const id="hk-"+x.id;
-          if(DB.entries.some(e=>e.id===id)||DB.deleted[id]) continue;
-          if(DB.entries.some(e=>e.date===d&&e.sport===sport&&e.src!=="health")) continue;
-          const ne=this.toEntry(x,d,sport);
-          if(DB.entries.some(e=>e.src==="health"&&this.same(e,ne))) continue;
-          DB.entries.push(ne); DB.sx[id]={hk:1}; added++;
+          const sport=this.sportOf(x); if(sport) live.push(this.toEntry(x,d,sport));
+        }
+        const liveIds=new Set(live.map(n=>n.id));
+        const mine=()=>DB.entries.filter(e=>e.src==="health"&&e.date===d);
+        for(const ne of live){
+          const cur=DB.entries.find(e=>e.id===ne.id);
+          if(cur){ cur.ext=Object.assign({},cur.ext,ne.ext); if(ne.data.dist) cur.data.dist=ne.data.dist; continue; }   // 已帶入：更新消耗與距離
+          if(DB.deleted[ne.id]) continue;
+          if(DB.entries.some(e=>e.date===d&&e.sport===ne.sport&&e.src!=="health")) continue;   // 已經手動記了
+          if(this.isGone(ne)) continue;                                                      // 使用者刪過這一次
+          // Apple 健康重新同步後換了編號、或同一次運動有兩個來源：沿用舊紀錄裡使用者填的 RPE 與備註，換成 Sparky 目前這筆
+          const old=mine().find(e=>e.sport===ne.sport&&!liveIds.has(e.id)&&this.same(e,ne))
+                 || mine().find(e=>e.sport===ne.sport&&this.same(e,ne));
+          if(old){
+            if(liveIds.has(old.id)) continue;            // 兩個來源同時存在：保留已帶入的那一筆
+            ne.rpe=old.rpe; ne.note=old.note; ne.createdAt=old.createdAt||ne.createdAt;
+            DB.entries=DB.entries.filter(e=>e!==old); DB.deleted[old.id]=Date.now(); delete DB.sx[old.id];
+            DB.entries.push(ne); DB.sx[ne.id]={hk:1}; replaced++; continue;
+          }
+          DB.entries.push(ne); DB.sx[ne.id]={hk:1}; added++;
+        }
+        // Sparky 上已經沒有的帶入紀錄（Apple 健康刪除或重新同步換掉了）：移除
+        for(const e of mine()){
+          if(liveIds.has(e.id)) continue;
+          DB.entries=DB.entries.filter(x=>x!==e); DB.deleted[e.id]=Date.now(); delete DB.sx[e.id]; replaced++;
         }
       }
-      if(added||removed) save();
+      const again=this.dedupe();
+      if(added||removed||replaced||again) save();
       this._last=Date.now();
     } finally { this._busy=false; }
     return added;
