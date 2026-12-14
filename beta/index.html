@@ -376,6 +376,7 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:.5;font-weight
 .fxfig img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--card2)}
 .fxfig figcaption{position:absolute;left:6px;top:6px;font-size:var(--fs-xs);background:var(--surface);color:var(--ink2);padding:2px 6px;border-radius:var(--r3)}
 .fxfig.play{grid-template-columns:1fr}
+.fxfig.contain img{object-fit:contain;background:#fff}
 .fxfig.play figure+figure{display:none}
 .fxrow{display:flex;gap:12px;align-items:center}
 .fxrow .th{flex:none;width:72px;height:48px;object-fit:cover;background:var(--card2)}
@@ -624,7 +625,7 @@ details.how{margin-top:8px}details.how summary{font-size:var(--fs-sm);color:var(
    M1：手機版介面、重訓逐組輸入、內建動作教學
    M2：HYROX、間歇與混合健身改版、賽事、週報
    ============================================================ */
-const APP = { beta:true, ver:"m4-beta.36" };
+const APP = { beta:true, ver:"m4-beta.37" };
 
 const SPORTS = {
   strength:{ n:"重量訓練", ico:"🏋️" },
@@ -652,6 +653,7 @@ const PART_KEYS = Object.keys(PARTS);
    steps 動作步驟 / cues 姿勢提醒 / risk 風險 / sim 相似動作
    肌群格式："中文|English;中文|English"
 ============================================================ */
+const TUT_IMG=(APP.beta||APP.demo?"../":"")+"img/tut/";
 const EX = {
 chest:[
  {n:"槓鈴臥推",en:"Barbell bench press",cue:"肩胛後收下壓、槓路碰下胸",
@@ -865,11 +867,19 @@ glutes:[
   sim:["臀橋","相撲硬舉"]},
  {n:"臀橋",en:"Glute bridge",cue:"徒手熱身或高次數收操",
   pri:"臀大肌|Gluteus maximus",sec:"膕繩肌|Hamstrings"},
+ {n:"仰臥屈膝步行",en:"Supine bent-knee bridge walk-out",cue:"撐住臀橋，腳跟一小步一小步往外走再走回來",
+  pri:"膕繩肌|Hamstrings;臀大肌|Gluteus maximus",sec:"核心|Core;豎脊肌|Erector spinae",
+  steps:["仰躺屈膝，雙腳踩地，先把髖抬起成臀橋","髖保持高度，腳跟一小步一小步往前走","走到膝蓋快打直、膕繩肌明顯出力就停","再一小步一小步走回來，全程髖不要掉下去"],
+  cues:["步伐越小越好控制，左右交替、骨盆不晃","髖往下掉或腿後抽筋，就縮短往外走的距離"],
+  sim:["臀橋","單腳椅橋式"],
+  pics:{src:["data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20200%22%3E%3Crect%20width%3D%22300%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cline%20x1%3D%2210%22%20y1%3D%22178%22%20x2%3D%22290%22%20y2%3D%22178%22%20stroke%3D%22%23c9c9c9%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%22164%22%20r%3D%2211%22%20fill%3D%22%23fff%22%20stroke%3D%22%23222%22%20stroke-width%3D%225%22%2F%3E%3Cpolyline%20points%3D%2244%2C166%20120%2C128%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%2258%2C170%2098%2C172%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22120%2C128%20166%2C104%20176%2C172%20190%2C172%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E", "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20200%22%3E%3Crect%20width%3D%22300%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cline%20x1%3D%2210%22%20y1%3D%22178%22%20x2%3D%22290%22%20y2%3D%22178%22%20stroke%3D%22%23c9c9c9%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%22164%22%20r%3D%2211%22%20fill%3D%22%23fff%22%20stroke%3D%22%23222%22%20stroke-width%3D%225%22%2F%3E%3Cpolyline%20points%3D%2244%2C166%20128%2C140%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%2258%2C170%2098%2C172%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22128%2C140%20206%2C128%20250%2C172%20264%2C172%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22176%2C188%20244%2C188%22%20fill%3D%22none%22%20stroke%3D%22%230F8579%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22236.102%2C192.315%20244%2C188%20236.102%2C183.685%22%20fill%3D%22none%22%20stroke%3D%22%230F8579%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"],credit:"示意圖：App 自繪",contain:1},
+  video:[["YouTube · 動作示範影片","https://www.youtube.com/watch?v=kVUS06Wq7ME"]]},
  {n:"單腳椅橋式",en:"Single-leg bench glute bridge",cue:"腳跟踩椅面，單邊加強臀部與膕繩肌",
   pri:"臀大肌|Gluteus maximus;膕繩肌|Hamstrings",sec:"臀中肌|Gluteus medius;核心|Core",
   steps:["仰躺，一腳腳跟放在椅面或箱子上，另一腳屈膝抬起","肋骨下壓、骨盆微後傾","用腳跟推椅面把髖抬起，肩到膝成一直線","頂點夾臀停 1 秒，再控制下放"],
   cues:["骨盆兩側保持同高，不要往一邊掉","下背痠代表在用腰，降低高度或先做雙腳版本"],
-  sim:["臀橋","槓鈴臀推"]},
+  sim:["臀橋","槓鈴臀推"],
+  pics:{src:["data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20200%22%3E%3Crect%20width%3D%22300%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cline%20x1%3D%2210%22%20y1%3D%22178%22%20x2%3D%22290%22%20y2%3D%22178%22%20stroke%3D%22%23c9c9c9%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22200%22%20y%3D%22122%22%20width%3D%2288%22%20height%3D%2212%22%20rx%3D%223%22%20fill%3D%22%23e8e8e8%22%20stroke%3D%22%23222%22%20stroke-width%3D%223%22%2F%3E%3Cline%20x1%3D%22214%22%20y1%3D%22134%22%20x2%3D%22214%22%20y2%3D%22178%22%20stroke%3D%22%23222%22%20stroke-width%3D%224%22%2F%3E%3Cline%20x1%3D%22274%22%20y1%3D%22134%22%20x2%3D%22274%22%20y2%3D%22178%22%20stroke%3D%22%23222%22%20stroke-width%3D%224%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%22164%22%20r%3D%2211%22%20fill%3D%22%23fff%22%20stroke%3D%22%23222%22%20stroke-width%3D%225%22%2F%3E%3Cpolyline%20points%3D%2246%2C166%20126%2C166%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%2260%2C170%20100%2C172%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22126%2C166%20176%2C128%20214%2C118%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22126%2C166%20150%2C112%20166%2C84%22%20fill%3D%22none%22%20stroke%3D%22%230F8579%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E", "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20200%22%3E%3Crect%20width%3D%22300%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cline%20x1%3D%2210%22%20y1%3D%22178%22%20x2%3D%22290%22%20y2%3D%22178%22%20stroke%3D%22%23c9c9c9%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22200%22%20y%3D%22122%22%20width%3D%2288%22%20height%3D%2212%22%20rx%3D%223%22%20fill%3D%22%23e8e8e8%22%20stroke%3D%22%23222%22%20stroke-width%3D%223%22%2F%3E%3Cline%20x1%3D%22214%22%20y1%3D%22134%22%20x2%3D%22214%22%20y2%3D%22178%22%20stroke%3D%22%23222%22%20stroke-width%3D%224%22%2F%3E%3Cline%20x1%3D%22274%22%20y1%3D%22134%22%20x2%3D%22274%22%20y2%3D%22178%22%20stroke%3D%22%23222%22%20stroke-width%3D%224%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%22164%22%20r%3D%2211%22%20fill%3D%22%23fff%22%20stroke%3D%22%23222%22%20stroke-width%3D%225%22%2F%3E%3Cpolyline%20points%3D%2246%2C166%20128%2C126%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%2260%2C170%20100%2C172%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22128%2C126%20184%2C98%20214%2C118%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22128%2C126%20150%2C72%20160%2C44%22%20fill%3D%22none%22%20stroke%3D%22%230F8579%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22128%2C160%20128%2C138%22%20fill%3D%22none%22%20stroke%3D%22%230F8579%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22132.315%2C145.898%20128%2C138%20123.685%2C145.898%22%20fill%3D%22none%22%20stroke%3D%22%230F8579%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"],credit:"示意圖：App 自繪",contain:1}},
  {n:"相撲硬舉",en:"Sumo deadlift",cue:"站距寬、膝外推、上身較直立",
   pri:"臀大肌|Gluteus maximus;股四頭肌|Quadriceps",sec:"內收肌群|Adductors;豎脊肌|Erector spinae"},
  {n:"滑輪後踢",en:"Cable kickback",cue:"單邊臀部針對性刺激",
@@ -895,12 +905,9 @@ core:[
   pri:"腹直肌 · 下部|Lower rectus abdominis",sec:"髖屈肌群|Hip flexors;前臂屈肌|Forearm flexors",
   steps:["雙手正握懸吊在單槓上，肩膀先下沉","核心收緊，屈膝把膝蓋往胸口帶","膝蓋超過髖的高度後，骨盆往上捲一點","慢慢放下，雙腿回到垂直，不要盪起來"],
   cues:["用捲骨盆把膝蓋帶起來，而不是甩腿","身體開始晃就先停一下，再做下一下"],
-  sim:["懸垂舉腿","死蟲"]},
- {n:"仰臥屈膝步行",en:"Supine march",cue:"下背貼地，雙腳輪流抬起像原地踏步",
-  pri:"腹橫肌|Transverse abdominis",sec:"腹直肌|Rectus abdominis;髖屈肌群|Hip flexors",
-  steps:["仰躺屈膝，雙腳踩地，雙手放在身體兩側","吐氣讓肋骨下沉，下背輕貼地面","保持膝蓋 90 度，一腳抬到小腿與地面平行","慢慢放回再換腳，像原地踏步一樣交替"],
-  cues:["抬腳時骨盆不晃、下背不離地才有效","想加難度可以雙手往天花板伸直，或進階做死蟲"],
-  sim:["死蟲","棒式"]},
+  sim:["懸垂舉腿","死蟲"],
+  pics:{src:[TUT_IMG+"hanging-knee-raise-0.webp",TUT_IMG+"hanging-knee-raise-1.webp"],credit:"示範圖：wger.de（CC BY-SA 4.0）",link:"https://wger.de/exercise/978/view/",contain:1}},
+
  {n:"死蟲",en:"Dead bug",cue:"下背貼地，對側手腳伸展",
   pri:"腹橫肌|Transverse abdominis",sec:"腹直肌|Rectus abdominis"},
  {n:"滑輪捲腹",en:"Cable crunch",cue:"可加重量的腹部訓練",
@@ -2177,7 +2184,7 @@ let tutPart="chest", tutQuery="", tutBack="me";
    「完整動作庫」另外載入整份清單（約 870 個動作，英文名稱與步驟）
    ============================================================ */
 const FX_BASE="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/";
-const FX_MAP={"深蹲":"Barbell_Squat","機械平躺胸推":"Leverage_Chest_Press","機械上斜胸推":"Leverage_Incline_Chest_Press","機械下斜胸推":"Leverage_Decline_Chest_Press","槓鈴臥推":"Barbell_Bench_Press_-_Medium_Grip","上斜啞鈴臥推":"Incline_Dumbbell_Press","平板啞鈴臥推":"Dumbbell_Bench_Press","啞鈴飛鳥":"Dumbbell_Flyes","滑輪飛鳥":"Cable_Crossover","蝴蝶機夾胸":"Butterfly","雙槓撐體":"Dips_-_Chest_Version","伏地挺身":"Pushups","引體向上":"Pullups","滑輪下拉":"Wide-Grip_Lat_Pulldown","槓鈴划船":"Bent_Over_Barbell_Row","單臂啞鈴划船":"One-Arm_Dumbbell_Row","坐姿划船":"Seated_Cable_Rows","T 槓划船":"T-Bar_Row_with_Handle","直臂下壓":"Straight-Arm_Pulldown","傳統硬舉":"Barbell_Deadlift","槓鈴聳肩":"Barbell_Shrug","站姿肩推":"Standing_Military_Press","啞鈴肩推":"Dumbbell_Shoulder_Press","側平舉":"Side_Lateral_Raise","反向飛鳥":"Reverse_Flyes","臉拉":"Face_Pull","前平舉":"Front_Dumbbell_Raise","阿諾推舉":"Arnold_Dumbbell_Press","槓鈴彎舉":"Barbell_Curl","啞鈴彎舉":"Dumbbell_Bicep_Curl","錘式彎舉":"Hammer_Curls","斜托彎舉":"Incline_Dumbbell_Curl","牧師椅彎舉":"Preacher_Curl","滑輪下壓":"Triceps_Pushdown","過頭三頭伸展":"Cable_Rope_Overhead_Triceps_Extension","顱骨粉碎":"EZ-Bar_Skullcrusher","窄握臥推":"Close-Grip_Barbell_Bench_Press","背蹲舉":"Barbell_Squat","前蹲舉":"Front_Barbell_Squat","腿推":"Leg_Press","保加利亞分腿蹲":"Split_Squat_with_Dumbbells","弓箭步":"Dumbbell_Lunges","羅馬尼亞硬舉":"Romanian_Deadlift","腿彎舉":"Lying_Leg_Curls","腿伸展":"Leg_Extensions","站姿提踵":"Standing_Calf_Raises","六角槓硬舉":"Trap_Bar_Deadlift","槓鈴臀推":"Barbell_Hip_Thrust","臀橋":"Butt_Lift_Bridge","相撲硬舉":"Sumo_Deadlift","滑輪後踢":"One-Legged_Cable_Kickback","側走彈力帶":"Monster_Walk","棒式":"Plank","側棒式":"Side_Bridge","懸垂舉腿":"Hanging_Leg_Raise","死蟲":"Dead_Bug","滑輪捲腹":"Cable_Crunch","農夫走路":"Farmers_Walk","爆發上膊":"Power_Clean","抓舉":"Snatch","挺舉":"Clean_and_Jerk","土耳其起立":"Kettlebell_Turkish_Get-Up_Squat_style","登山者":"Mountain_Climbers","深蹲跳":"Freehand_Jump_Squat","跳箱":"Front_Box_Jump","彈力帶輔助引體":"Band_Assisted_Pull-Up","空氣深蹲":"Bodyweight_Squat","雪橇推":"Sled_Push","划船機":"Rowing_Stationary","農夫走路（HYROX）":"Farmers_Walk","單腳硬舉":"Kettlebell_One-Legged_Deadlift","單腳椅橋式":"Single_Leg_Glute_Bridge","半跪姿單手肩推":"Dumbbell_One-Arm_Shoulder_Press"};
+const FX_MAP={"深蹲":"Barbell_Squat","機械平躺胸推":"Leverage_Chest_Press","機械上斜胸推":"Leverage_Incline_Chest_Press","機械下斜胸推":"Leverage_Decline_Chest_Press","槓鈴臥推":"Barbell_Bench_Press_-_Medium_Grip","上斜啞鈴臥推":"Incline_Dumbbell_Press","平板啞鈴臥推":"Dumbbell_Bench_Press","啞鈴飛鳥":"Dumbbell_Flyes","滑輪飛鳥":"Cable_Crossover","蝴蝶機夾胸":"Butterfly","雙槓撐體":"Dips_-_Chest_Version","伏地挺身":"Pushups","引體向上":"Pullups","滑輪下拉":"Wide-Grip_Lat_Pulldown","槓鈴划船":"Bent_Over_Barbell_Row","單臂啞鈴划船":"One-Arm_Dumbbell_Row","坐姿划船":"Seated_Cable_Rows","T 槓划船":"T-Bar_Row_with_Handle","直臂下壓":"Straight-Arm_Pulldown","傳統硬舉":"Barbell_Deadlift","槓鈴聳肩":"Barbell_Shrug","站姿肩推":"Standing_Military_Press","啞鈴肩推":"Dumbbell_Shoulder_Press","側平舉":"Side_Lateral_Raise","反向飛鳥":"Reverse_Flyes","臉拉":"Face_Pull","前平舉":"Front_Dumbbell_Raise","阿諾推舉":"Arnold_Dumbbell_Press","槓鈴彎舉":"Barbell_Curl","啞鈴彎舉":"Dumbbell_Bicep_Curl","錘式彎舉":"Hammer_Curls","斜托彎舉":"Incline_Dumbbell_Curl","牧師椅彎舉":"Preacher_Curl","滑輪下壓":"Triceps_Pushdown","過頭三頭伸展":"Cable_Rope_Overhead_Triceps_Extension","顱骨粉碎":"EZ-Bar_Skullcrusher","窄握臥推":"Close-Grip_Barbell_Bench_Press","背蹲舉":"Barbell_Squat","前蹲舉":"Front_Barbell_Squat","腿推":"Leg_Press","保加利亞分腿蹲":"Split_Squat_with_Dumbbells","弓箭步":"Dumbbell_Lunges","羅馬尼亞硬舉":"Romanian_Deadlift","腿彎舉":"Lying_Leg_Curls","腿伸展":"Leg_Extensions","站姿提踵":"Standing_Calf_Raises","六角槓硬舉":"Trap_Bar_Deadlift","槓鈴臀推":"Barbell_Hip_Thrust","臀橋":"Butt_Lift_Bridge","相撲硬舉":"Sumo_Deadlift","滑輪後踢":"One-Legged_Cable_Kickback","側走彈力帶":"Monster_Walk","棒式":"Plank","側棒式":"Side_Bridge","懸垂舉腿":"Hanging_Leg_Raise","死蟲":"Dead_Bug","滑輪捲腹":"Cable_Crunch","農夫走路":"Farmers_Walk","爆發上膊":"Power_Clean","抓舉":"Snatch","挺舉":"Clean_and_Jerk","土耳其起立":"Kettlebell_Turkish_Get-Up_Squat_style","登山者":"Mountain_Climbers","深蹲跳":"Freehand_Jump_Squat","跳箱":"Front_Box_Jump","彈力帶輔助引體":"Band_Assisted_Pull-Up","空氣深蹲":"Bodyweight_Squat","雪橇推":"Sled_Push","划船機":"Rowing_Stationary","農夫走路（HYROX）":"Farmers_Walk","單腳硬舉":"Kettlebell_One-Legged_Deadlift","半跪姿單手肩推":"Dumbbell_One-Arm_Shoulder_Press"};
 const FX_REV={}; Object.keys(FX_MAP).forEach(n=>{ if(!FX_REV[FX_MAP[n]]) FX_REV[FX_MAP[n]]=n; });
 const FX_MUS={abdominals:"腹肌",abductors:"髖外展肌",adductors:"內收肌",biceps:"二頭肌",calves:"小腿",chest:"胸",forearms:"前臂",glutes:"臀",hamstrings:"腿後側",lats:"闊背肌","lower back":"下背","middle back":"中背",neck:"頸",quadriceps:"股四頭肌",shoulders:"肩",traps:"斜方肌",triceps:"三頭肌"};
 const FX_PART={abdominals:"core",abductors:"legs",adductors:"legs",biceps:"arm",calves:"legs",chest:"chest",forearms:"arm",glutes:"glutes",hamstrings:"legs",lats:"back","lower back":"back","middle back":"back",neck:"shoulder",quadriceps:"legs",shoulders:"shoulder",traps:"back",triceps:"arm"};
@@ -2198,13 +2205,15 @@ function loadFx(){
     .finally(()=>{ if(view==="tut"&&tutMode==="lib") drawTut(); });
 }
 /* 起始／結束兩張示範圖；按「播放」會在兩張之間切換，模擬動作過程 */
-function fxFigure(id){
+function fxFigure(id){ return picFigure({src:[fxImg(id,0),fxImg(id,1)],credit:"示範圖：free-exercise-db（公有領域）"}); }
+/* 起始／結束兩張圖＋播放；P={src:[起始,結束], credit, link?, contain?} */
+function picFigure(P){
   const box=el("div");
-  const fig=el("div",{class:"fxfig"});
-  let ok=0, timer=null, frame=0;
+  const fig=el("div",{class:"fxfig"+(P.contain?" contain":"")});
+  let ok=0, timer=null, frame=0; const src=i=>P.src[i];
   const imgs=[0,1].map(i=>{
     const f=el("figure");
-    const im=el("img",{src:fxImg(id,i),alt:i?"結束姿勢示範":"起始姿勢示範",loading:"lazy",decoding:"async",referrerpolicy:"no-referrer"});
+    const im=el("img",{src:src(i),alt:i?"結束姿勢示範":"起始姿勢示範",loading:"lazy",decoding:"async",referrerpolicy:"no-referrer"});
     im.addEventListener("load",()=>{ ok++; });
     im.addEventListener("error",()=>{ f.hidden=true; if(imgs.every(x=>x.f.hidden)) box.hidden=true; });
     f.appendChild(im); f.appendChild(el("figcaption",null,i?"結束":"起始"));
@@ -2213,14 +2222,15 @@ function fxFigure(id){
   box.appendChild(fig);
   const bar=el("div",{style:"display:flex;align-items:center;gap:12px;margin-bottom:14px"});
   const play=el("button",{class:"btn sm","aria-pressed":"false"},"▶ 播放示範");
-  const stop=()=>{ clearInterval(timer); timer=null; fig.classList.remove("play"); imgs[0].im.src=fxImg(id,0); imgs[0].f.querySelector("figcaption").textContent="起始"; play.textContent="▶ 播放示範"; play.setAttribute("aria-pressed","false"); };
+  const stop=()=>{ clearInterval(timer); timer=null; fig.classList.remove("play"); imgs[0].im.src=src(0); imgs[0].f.querySelector("figcaption").textContent="起始"; play.textContent="▶ 播放示範"; play.setAttribute("aria-pressed","false"); };
   play.addEventListener("click",()=>{
     if(timer){ stop(); return; }
     fig.classList.add("play"); play.textContent="■ 停止"; play.setAttribute("aria-pressed","true"); frame=0;
-    timer=setInterval(()=>{ if(!box.isConnected){ clearInterval(timer); return; } frame^=1; imgs[0].im.src=fxImg(id,frame); imgs[0].f.querySelector("figcaption").textContent=frame?"結束":"起始"; },900);
+    timer=setInterval(()=>{ if(!box.isConnected){ clearInterval(timer); return; } frame^=1; imgs[0].im.src=src(frame); imgs[0].f.querySelector("figcaption").textContent=frame?"結束":"起始"; },900);
   });
   bar.appendChild(play);
-  bar.appendChild(el("span",{class:"sub",style:"margin:0;font-size:var(--fs-xs)"},"示範圖：free-exercise-db（公有領域）"));
+  if(P.link){ bar.appendChild(el("a",{class:"sub",href:P.link,target:"_blank",rel:"noopener",style:"margin:0;font-size:var(--fs-xs)"},P.credit+" ↗")); }
+  else bar.appendChild(el("span",{class:"sub",style:"margin:0;font-size:var(--fs-xs)"},P.credit));
   box.appendChild(bar);
   return box;
 }
@@ -2395,6 +2405,7 @@ function openTutorial(name, from){
   v.appendChild(h);
 
   if(fxId(x.n)) v.appendChild(fxFigure(fxId(x.n)));
+  else if(x.pics) v.appendChild(picFigure(x.pics));
   if(x.cue) v.appendChild(el("div",{class:"note",html:"<b>一句話重點</b><span>"+x.cue+"</span>"}));
 
   const pri=parseMus(x.pri), sec=parseMus(x.sec);
@@ -2438,7 +2449,7 @@ function openTutorial(name, from){
     });
     v.appendChild(c);
   }
-  v.appendChild(extLinks(x.n,x.en));
+  v.appendChild(extLinks(x.n,x.en,x.video));
   if(from==="log"){
     const b=el("button",{class:"btn wide",style:"margin-top:14px"},"回到記錄");
     b.addEventListener("click",()=>{ go("log"); renderLog(); });
@@ -2446,10 +2457,10 @@ function openTutorial(name, from){
   }
   go("tutd");
 }
-function extLinks(zh,en){
+function extLinks(zh,en,extra){
   const box=el("div");
   box.appendChild(el("div",{class:"lab"},"看示範影片"));
-  [["YouTube · "+en, ytSearch(en+" technique tutorial")],
+  [...(extra||[]),["YouTube · "+en, ytSearch(en+" technique tutorial")],
    ["YouTube · 中文教學", ytSearch(zh+" 教學 動作")],
    ["Google 圖片 · 動作示意", "https://www.google.com/search?tbm=isch&q="+encodeURIComponent(en+" exercise")]].forEach(([t,u])=>{
     const a=el("a",{class:"rowcard",href:u,target:"_blank",rel:"noopener"});
