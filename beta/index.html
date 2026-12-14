@@ -139,6 +139,7 @@ a.rowcard{text-decoration:none;color:var(--ink)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);
   backdrop-filter:blur(14px);border-top:1px solid var(--line);
   padding:10px 18px calc(10px + var(--safe-b));display:flex;align-items:center;max-width:520px;margin:0 auto}
+@media (max-width:959px){ body.kbd-open .tabbar{display:none} body.kbd-open .workout-restpill.withtab{bottom:calc(16px + var(--safe-b))} }
 .tabbar button[data-tab]{flex:1;font-size:var(--fs-xs);color:var(--mut);padding:4px 0;display:flex;flex-direction:column;
   align-items:center;gap:4px}
 .tabbar button[data-tab] svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;
@@ -623,7 +624,7 @@ details.how{margin-top:8px}details.how summary{font-size:var(--fs-sm);color:var(
    M1：手機版介面、重訓逐組輸入、內建動作教學
    M2：HYROX、間歇與混合健身改版、賽事、週報
    ============================================================ */
-const APP = { beta:true, ver:"m4-beta.35" };
+const APP = { beta:true, ver:"m4-beta.36" };
 
 const SPORTS = {
   strength:{ n:"重量訓練", ico:"🏋️" },
@@ -758,6 +759,11 @@ shoulder:[
   sim:["啞鈴肩推","阿諾推舉"]},
  {n:"啞鈴肩推",en:"Dumbbell shoulder press",cue:"手肘略前方，不要過度外展",
   pri:"三角肌前束|Anterior deltoid",sec:"三角肌中束|Lateral deltoid;肱三頭肌|Triceps brachii"},
+ {n:"半跪姿單手肩推",en:"Half-kneeling single-arm press",cue:"單邊推舉，同時練核心抗側彎",
+  pri:"三角肌前束|Anterior deltoid",sec:"肱三頭肌|Triceps brachii;腹斜肌|Obliques;臀大肌|Gluteus maximus",
+  steps:["單膝跪地，前腳踩地，兩膝都約 90 度","啞鈴放在肩前，通常拿在跪地腳那一側","夾緊跪地腳的臀部、肋骨下壓","把啞鈴往上推到手臂伸直，再控制回到肩前"],
+  cues:["身體不要往反方向側彎或後仰","肩膀卡卡可以掌心朝內、手肘略往前"],
+  sim:["啞鈴肩推","阿諾推舉"]},
  {n:"側平舉",en:"Lateral raise",cue:"小重量、慢離心，別用甩的",
   pri:"三角肌中束|Lateral deltoid",sec:"斜方肌上部|Upper trapezius",
   steps:["站直，啞鈴在身體兩側，手肘微彎","想像把手肘往外帶，不是把手舉起來","抬到與肩同高即可","用 3 秒慢慢放下"],
@@ -837,6 +843,11 @@ legs:[
   cues:["這是髖的動作不是蹲，膝蓋角度全程幾乎不變","背部圓掉就是行程到底了"],
   risk:"下背代償常見，重量不要蓋過髖鉸鏈的感受",
   sim:["傳統硬舉","早安運動","腿彎舉"]},
+ {n:"單腳硬舉",en:"Single-leg Romanian deadlift",cue:"髖往後推、骨盆保持水平，練平衡與後側鏈",
+  pri:"膕繩肌|Hamstrings;臀大肌|Gluteus maximus",sec:"臀中肌|Gluteus medius;核心|Core",
+  steps:["手拿啞鈴或壺鈴，支撐腳膝蓋微彎","髖往後推、上身前傾，另一腳往後伸直抬起","身體與抬起的腿成一直線，下到膕繩肌有拉伸感","支撐腳踩穩，夾臀把身體帶回站直"],
+  cues:["骨盆保持水平，抬起那側的髖不要往外翻","先求穩定再加重，可以扶牆或腳尖輕點地練習"],
+  sim:["羅馬尼亞硬舉","保加利亞分腿蹲"]},
  {n:"腿彎舉",en:"Leg curl",cue:"收縮頂點停住一秒",
   pri:"膕繩肌|Hamstrings",sec:"腓腸肌|Gastrocnemius"},
  {n:"腿伸展",en:"Leg extension",cue:"股四頭補強，膝痛者減重量",
@@ -854,6 +865,11 @@ glutes:[
   sim:["臀橋","相撲硬舉"]},
  {n:"臀橋",en:"Glute bridge",cue:"徒手熱身或高次數收操",
   pri:"臀大肌|Gluteus maximus",sec:"膕繩肌|Hamstrings"},
+ {n:"單腳椅橋式",en:"Single-leg bench glute bridge",cue:"腳跟踩椅面，單邊加強臀部與膕繩肌",
+  pri:"臀大肌|Gluteus maximus;膕繩肌|Hamstrings",sec:"臀中肌|Gluteus medius;核心|Core",
+  steps:["仰躺，一腳腳跟放在椅面或箱子上，另一腳屈膝抬起","肋骨下壓、骨盆微後傾","用腳跟推椅面把髖抬起，肩到膝成一直線","頂點夾臀停 1 秒，再控制下放"],
+  cues:["骨盆兩側保持同高，不要往一邊掉","下背痠代表在用腰，降低高度或先做雙腳版本"],
+  sim:["臀橋","槓鈴臀推"]},
  {n:"相撲硬舉",en:"Sumo deadlift",cue:"站距寬、膝外推、上身較直立",
   pri:"臀大肌|Gluteus maximus;股四頭肌|Quadriceps",sec:"內收肌群|Adductors;豎脊肌|Erector spinae"},
  {n:"滑輪後踢",en:"Cable kickback",cue:"單邊臀部針對性刺激",
@@ -875,6 +891,16 @@ core:[
   steps:["懸吊在單槓上，肩膀先下沉","核心收緊，雙腿併攏抬起","抬到大腿水平後，骨盆往上捲一點","控制下放，不要讓身體盪起來"],
   cues:["只抬腿不捲骨盆，練到的多半是髖屈肌","晃動代表核心還撐不住，可改屈膝版本"],
   sim:["死蟲","滑輪捲腹"]},
+ {n:"單槓屈膝上舉",en:"Hanging knee raise",cue:"懸垂舉腿的入門版，屈膝讓腹肌更好控制",
+  pri:"腹直肌 · 下部|Lower rectus abdominis",sec:"髖屈肌群|Hip flexors;前臂屈肌|Forearm flexors",
+  steps:["雙手正握懸吊在單槓上，肩膀先下沉","核心收緊，屈膝把膝蓋往胸口帶","膝蓋超過髖的高度後，骨盆往上捲一點","慢慢放下，雙腿回到垂直，不要盪起來"],
+  cues:["用捲骨盆把膝蓋帶起來，而不是甩腿","身體開始晃就先停一下，再做下一下"],
+  sim:["懸垂舉腿","死蟲"]},
+ {n:"仰臥屈膝步行",en:"Supine march",cue:"下背貼地，雙腳輪流抬起像原地踏步",
+  pri:"腹橫肌|Transverse abdominis",sec:"腹直肌|Rectus abdominis;髖屈肌群|Hip flexors",
+  steps:["仰躺屈膝，雙腳踩地，雙手放在身體兩側","吐氣讓肋骨下沉，下背輕貼地面","保持膝蓋 90 度，一腳抬到小腿與地面平行","慢慢放回再換腳，像原地踏步一樣交替"],
+  cues:["抬腳時骨盆不晃、下背不離地才有效","想加難度可以雙手往天花板伸直，或進階做死蟲"],
+  sim:["死蟲","棒式"]},
  {n:"死蟲",en:"Dead bug",cue:"下背貼地，對側手腳伸展",
   pri:"腹橫肌|Transverse abdominis",sec:"腹直肌|Rectus abdominis"},
  {n:"滑輪捲腹",en:"Cable crunch",cue:"可加重量的腹部訓練",
@@ -1225,6 +1251,10 @@ document.addEventListener("keydown",e=>{
   e.preventDefault();
   if(KP.num) numPadKey(k); else padKey(k,lastSetsFor((L.exercises[KP.ex]||{}).name));
 });
+/* 手機鍵盤打開（輸入框取得焦點）時隱藏下方分頁列：iOS 會把固定在底部的元素推到鍵盤上方、卡在畫面中間 */
+const TYPING_SEL='input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=file]):not([type=range]):not([type=date]):not([readonly]),textarea,select,[contenteditable="true"]';
+document.addEventListener("focusin",e=>{ const t=e.target; if(t&&t.matches&&t.matches(TYPING_SEL)) document.body.classList.add("kbd-open"); });
+document.addEventListener("focusout",()=>{ setTimeout(()=>{ const a=document.activeElement; if(!(a&&a.matches&&a.matches(TYPING_SEL))) document.body.classList.remove("kbd-open"); },60); });
 document.addEventListener("focusin",e=>{
   const t=e.target; if(!t||!t.matches) return;
   if(t.matches("#v-log input:not([readonly]),#v-log textarea,#v-log select") && !$("#pad").hidden){ closePad(); $$("#v-log .sel").forEach(x=>x.classList.remove("sel")); }
@@ -1675,7 +1705,7 @@ function openExercisePicker(){
     const draw=()=>{
       $$("button",pg).forEach(b=> b.setAttribute("aria-pressed", String(b.dataset.p===part)));
       list.innerHTML="";
-      const names=(EX[part]||[]).map(x=>x.n).concat(DB.customExercises[part]||[]);
+      const names=(EX[part]||[]).map(x=>x.n).concat((DB.customExercises[part]||[]).filter(n=>!EX_INDEX[n]));
       names.forEach(n=>{
         const b=el("button",{class:"rowcard"});
         const t=el("div",{class:"t"}); t.appendChild(el("b",null,n));
@@ -1690,7 +1720,7 @@ function openExercisePicker(){
     PART_KEYS.forEach(p=>{
       const b=el("button",{"data-p":p});
       b.appendChild(el("b",null,PARTS[p].n));
-      b.appendChild(el("span",null,String(((EX[p]||[]).length)+((DB.customExercises[p]||[]).length))));
+      b.appendChild(el("span",null,String(((EX[p]||[]).length)+((DB.customExercises[p]||[]).filter(n=>!EX_INDEX[n]).length))));
       b.addEventListener("click",()=>{ part=p; draw(); });
       pg.appendChild(b);
     });
@@ -2147,7 +2177,7 @@ let tutPart="chest", tutQuery="", tutBack="me";
    「完整動作庫」另外載入整份清單（約 870 個動作，英文名稱與步驟）
    ============================================================ */
 const FX_BASE="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/";
-const FX_MAP={"深蹲":"Barbell_Squat","機械平躺胸推":"Leverage_Chest_Press","機械上斜胸推":"Leverage_Incline_Chest_Press","機械下斜胸推":"Leverage_Decline_Chest_Press","槓鈴臥推":"Barbell_Bench_Press_-_Medium_Grip","上斜啞鈴臥推":"Incline_Dumbbell_Press","平板啞鈴臥推":"Dumbbell_Bench_Press","啞鈴飛鳥":"Dumbbell_Flyes","滑輪飛鳥":"Cable_Crossover","蝴蝶機夾胸":"Butterfly","雙槓撐體":"Dips_-_Chest_Version","伏地挺身":"Pushups","引體向上":"Pullups","滑輪下拉":"Wide-Grip_Lat_Pulldown","槓鈴划船":"Bent_Over_Barbell_Row","單臂啞鈴划船":"One-Arm_Dumbbell_Row","坐姿划船":"Seated_Cable_Rows","T 槓划船":"T-Bar_Row_with_Handle","直臂下壓":"Straight-Arm_Pulldown","傳統硬舉":"Barbell_Deadlift","槓鈴聳肩":"Barbell_Shrug","站姿肩推":"Standing_Military_Press","啞鈴肩推":"Dumbbell_Shoulder_Press","側平舉":"Side_Lateral_Raise","反向飛鳥":"Reverse_Flyes","臉拉":"Face_Pull","前平舉":"Front_Dumbbell_Raise","阿諾推舉":"Arnold_Dumbbell_Press","槓鈴彎舉":"Barbell_Curl","啞鈴彎舉":"Dumbbell_Bicep_Curl","錘式彎舉":"Hammer_Curls","斜托彎舉":"Incline_Dumbbell_Curl","牧師椅彎舉":"Preacher_Curl","滑輪下壓":"Triceps_Pushdown","過頭三頭伸展":"Cable_Rope_Overhead_Triceps_Extension","顱骨粉碎":"EZ-Bar_Skullcrusher","窄握臥推":"Close-Grip_Barbell_Bench_Press","背蹲舉":"Barbell_Squat","前蹲舉":"Front_Barbell_Squat","腿推":"Leg_Press","保加利亞分腿蹲":"Split_Squat_with_Dumbbells","弓箭步":"Dumbbell_Lunges","羅馬尼亞硬舉":"Romanian_Deadlift","腿彎舉":"Lying_Leg_Curls","腿伸展":"Leg_Extensions","站姿提踵":"Standing_Calf_Raises","六角槓硬舉":"Trap_Bar_Deadlift","槓鈴臀推":"Barbell_Hip_Thrust","臀橋":"Butt_Lift_Bridge","相撲硬舉":"Sumo_Deadlift","滑輪後踢":"One-Legged_Cable_Kickback","側走彈力帶":"Monster_Walk","棒式":"Plank","側棒式":"Side_Bridge","懸垂舉腿":"Hanging_Leg_Raise","死蟲":"Dead_Bug","滑輪捲腹":"Cable_Crunch","農夫走路":"Farmers_Walk","爆發上膊":"Power_Clean","抓舉":"Snatch","挺舉":"Clean_and_Jerk","土耳其起立":"Kettlebell_Turkish_Get-Up_Squat_style","登山者":"Mountain_Climbers","深蹲跳":"Freehand_Jump_Squat","跳箱":"Front_Box_Jump","彈力帶輔助引體":"Band_Assisted_Pull-Up","空氣深蹲":"Bodyweight_Squat","雪橇推":"Sled_Push","划船機":"Rowing_Stationary","農夫走路（HYROX）":"Farmers_Walk"};
+const FX_MAP={"深蹲":"Barbell_Squat","機械平躺胸推":"Leverage_Chest_Press","機械上斜胸推":"Leverage_Incline_Chest_Press","機械下斜胸推":"Leverage_Decline_Chest_Press","槓鈴臥推":"Barbell_Bench_Press_-_Medium_Grip","上斜啞鈴臥推":"Incline_Dumbbell_Press","平板啞鈴臥推":"Dumbbell_Bench_Press","啞鈴飛鳥":"Dumbbell_Flyes","滑輪飛鳥":"Cable_Crossover","蝴蝶機夾胸":"Butterfly","雙槓撐體":"Dips_-_Chest_Version","伏地挺身":"Pushups","引體向上":"Pullups","滑輪下拉":"Wide-Grip_Lat_Pulldown","槓鈴划船":"Bent_Over_Barbell_Row","單臂啞鈴划船":"One-Arm_Dumbbell_Row","坐姿划船":"Seated_Cable_Rows","T 槓划船":"T-Bar_Row_with_Handle","直臂下壓":"Straight-Arm_Pulldown","傳統硬舉":"Barbell_Deadlift","槓鈴聳肩":"Barbell_Shrug","站姿肩推":"Standing_Military_Press","啞鈴肩推":"Dumbbell_Shoulder_Press","側平舉":"Side_Lateral_Raise","反向飛鳥":"Reverse_Flyes","臉拉":"Face_Pull","前平舉":"Front_Dumbbell_Raise","阿諾推舉":"Arnold_Dumbbell_Press","槓鈴彎舉":"Barbell_Curl","啞鈴彎舉":"Dumbbell_Bicep_Curl","錘式彎舉":"Hammer_Curls","斜托彎舉":"Incline_Dumbbell_Curl","牧師椅彎舉":"Preacher_Curl","滑輪下壓":"Triceps_Pushdown","過頭三頭伸展":"Cable_Rope_Overhead_Triceps_Extension","顱骨粉碎":"EZ-Bar_Skullcrusher","窄握臥推":"Close-Grip_Barbell_Bench_Press","背蹲舉":"Barbell_Squat","前蹲舉":"Front_Barbell_Squat","腿推":"Leg_Press","保加利亞分腿蹲":"Split_Squat_with_Dumbbells","弓箭步":"Dumbbell_Lunges","羅馬尼亞硬舉":"Romanian_Deadlift","腿彎舉":"Lying_Leg_Curls","腿伸展":"Leg_Extensions","站姿提踵":"Standing_Calf_Raises","六角槓硬舉":"Trap_Bar_Deadlift","槓鈴臀推":"Barbell_Hip_Thrust","臀橋":"Butt_Lift_Bridge","相撲硬舉":"Sumo_Deadlift","滑輪後踢":"One-Legged_Cable_Kickback","側走彈力帶":"Monster_Walk","棒式":"Plank","側棒式":"Side_Bridge","懸垂舉腿":"Hanging_Leg_Raise","死蟲":"Dead_Bug","滑輪捲腹":"Cable_Crunch","農夫走路":"Farmers_Walk","爆發上膊":"Power_Clean","抓舉":"Snatch","挺舉":"Clean_and_Jerk","土耳其起立":"Kettlebell_Turkish_Get-Up_Squat_style","登山者":"Mountain_Climbers","深蹲跳":"Freehand_Jump_Squat","跳箱":"Front_Box_Jump","彈力帶輔助引體":"Band_Assisted_Pull-Up","空氣深蹲":"Bodyweight_Squat","雪橇推":"Sled_Push","划船機":"Rowing_Stationary","農夫走路（HYROX）":"Farmers_Walk","單腳硬舉":"Kettlebell_One-Legged_Deadlift","單腳椅橋式":"Single_Leg_Glute_Bridge","半跪姿單手肩推":"Dumbbell_One-Arm_Shoulder_Press"};
 const FX_REV={}; Object.keys(FX_MAP).forEach(n=>{ if(!FX_REV[FX_MAP[n]]) FX_REV[FX_MAP[n]]=n; });
 const FX_MUS={abdominals:"腹肌",abductors:"髖外展肌",adductors:"內收肌",biceps:"二頭肌",calves:"小腿",chest:"胸",forearms:"前臂",glutes:"臀",hamstrings:"腿後側",lats:"闊背肌","lower back":"下背","middle back":"中背",neck:"頸",quadriceps:"股四頭肌",shoulders:"肩",traps:"斜方肌",triceps:"三頭肌"};
 const FX_PART={abdominals:"core",abductors:"legs",adductors:"legs",biceps:"arm",calves:"legs",chest:"chest",forearms:"arm",glutes:"glutes",hamstrings:"legs",lats:"back","lower back":"back","middle back":"back",neck:"shoulder",quadriceps:"legs",shoulders:"shoulder",traps:"back",triceps:"arm"};
@@ -2931,13 +2961,13 @@ function movePicker(onPick,startPart){
       if(q){
         const ql=q.toLowerCase();
         names=Object.values(EX_INDEX).filter(x=>(x.n+x.en).toLowerCase().includes(ql)).map(x=>x.n);
-        Object.values(DB.customExercises).forEach(a=>(a||[]).forEach(n=>{ if(n.toLowerCase().includes(ql)) names.push(n); }));
+        Object.values(DB.customExercises).forEach(a=>(a||[]).forEach(n=>{ if(n.toLowerCase().includes(ql)&&!names.includes(n)) names.push(n); }));
         const own=el("button",{class:"rowcard"});
         const t=el("div",{class:"t"}); t.appendChild(el("b",null,"加入「"+q+"」")); t.appendChild(el("span",{class:"tag tag-badge"},"自訂"));
         own.appendChild(t);
         own.addEventListener("click",()=>{ closeSheet(); onPick(q); });
         list.appendChild(own);
-      } else names=(EX[part]||[]).map(x=>x.n).concat(DB.customExercises[part]||[]);
+      } else names=(EX[part]||[]).map(x=>x.n).concat((DB.customExercises[part]||[]).filter(n=>!EX_INDEX[n]));
       names.forEach(n=>{
         const b=el("button",{class:"rowcard"});
         const t=el("div",{class:"t"}); t.appendChild(el("b",null,n));
