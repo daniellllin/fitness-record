@@ -181,6 +181,11 @@ a.rowcard{text-decoration:none;color:var(--ink)}
 .exc .h .tag{font-size:var(--fs-xs);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 8px;background:none;font-weight:400}
 .exc .h .tut{margin-left:auto;font-size:var(--fs-sm);color:var(--acc);font-weight:600;white-space:nowrap}
 .exc .cue{font-size:var(--fs-sm);color:var(--mut);padding:0 14px 8px}
+.workout-unit{display:flex;align-items:center;gap:10px;padding:0 14px 10px;font-size:var(--fs-xs);color:var(--mut)}
+.workout-unit-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.workout-unit-seg button{min-height:44px;min-width:64px;padding:4px 14px;font-size:var(--fs-sm);color:var(--ink2);background:none}
+.workout-unit-seg button+button{border-left:1px solid var(--line)}
+.workout-unit-seg button[aria-pressed="true"]{background:var(--acc-soft);color:var(--acc);font-weight:600}
 .set{display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--line)}
 .set .no{font-size:var(--fs-xs);color:var(--mut);width:14px;flex:none}
 .set .w,.set .r{font-size:var(--fs-xl);font-weight:600;letter-spacing:-.01em;min-width:44px;text-align:right;
@@ -625,7 +630,7 @@ details.how{margin-top:8px}details.how summary{font-size:var(--fs-sm);color:var(
    M1：手機版介面、重訓逐組輸入、內建動作教學
    M2：HYROX、間歇與混合健身改版、賽事、週報
    ============================================================ */
-const APP = { beta:true, ver:"m4-beta.38" };
+const APP = { beta:true, ver:"m4-beta.40" };
 
 const SPORTS = {
   strength:{ n:"重量訓練", ico:"🏋️" },
@@ -739,6 +744,12 @@ back:[
   sec:"菱形肌|Rhomboids;肱二頭肌|Biceps brachii"},
  {n:"T 槓划船",en:"T-bar row",cue:"核心穩定，全程控制不甩",
   pri:"闊背肌|Latissimus dorsi;斜方肌中部|Middle trapezius",sec:"菱形肌|Rhomboids"},
+ {n:"懸吊",en:"Dead hang",dur:1,cue:"握力與肩膀穩定，引體向上的基礎",
+  pri:"前臂屈肌|Forearm flexors;闊背肌|Latissimus dorsi",sec:"肩胛穩定肌群|Scapular stabilizers;核心|Core",
+  steps:["雙手正握單槓，與肩同寬或略寬","雙腳離地，手臂伸直懸吊","肩膀微微往下沉，不要聳到耳朵","身體保持安靜不擺盪，握不住前就結束"],
+  cues:["肩膀完全放鬆掛著容易不舒服，保持一點往下沉的力","結束時先讓腳踩穩再放手，不要直接跳下"],
+  sim:["引體向上","單槓屈膝上舉"],
+  pics:{src:["data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20200%22%3E%3Crect%20width%3D%22300%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cline%20x1%3D%2210%22%20y1%3D%22178%22%20x2%3D%22290%22%20y2%3D%22178%22%20stroke%3D%22%23c9c9c9%22%20stroke-width%3D%223%22%2F%3E%3Cline%20x1%3D%2290%22%20y1%3D%2226%22%20x2%3D%22210%22%20y2%3D%2226%22%20stroke%3D%22%23222%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2296%22%20y1%3D%2226%22%20x2%3D%2296%22%20y2%3D%22178%22%20stroke%3D%22%23c9c9c9%22%20stroke-width%3D%224%22%2F%3E%3Cline%20x1%3D%22204%22%20y1%3D%2226%22%20x2%3D%22204%22%20y2%3D%22178%22%20stroke%3D%22%23c9c9c9%22%20stroke-width%3D%224%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%2280%22%20r%3D%2211%22%20fill%3D%22%23fff%22%20stroke%3D%22%23222%22%20stroke-width%3D%225%22%2F%3E%3Cpolyline%20points%3D%22138%2C28%20140%2C94%20150%2C96%20160%2C94%20162%2C28%22%20fill%3D%22none%22%20stroke%3D%22%230F8579%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22150%2C94%20150%2C136%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22150%2C136%20144%2C176%20134%2C176%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22150%2C136%20156%2C176%20166%2C176%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E","data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20200%22%3E%3Crect%20width%3D%22300%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cline%20x1%3D%2210%22%20y1%3D%22178%22%20x2%3D%22290%22%20y2%3D%22178%22%20stroke%3D%22%23c9c9c9%22%20stroke-width%3D%223%22%2F%3E%3Cline%20x1%3D%2290%22%20y1%3D%2226%22%20x2%3D%22210%22%20y2%3D%2226%22%20stroke%3D%22%23222%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2296%22%20y1%3D%2226%22%20x2%3D%2296%22%20y2%3D%22178%22%20stroke%3D%22%23c9c9c9%22%20stroke-width%3D%224%22%2F%3E%3Cline%20x1%3D%22204%22%20y1%3D%2226%22%20x2%3D%22204%22%20y2%3D%22178%22%20stroke%3D%22%23c9c9c9%22%20stroke-width%3D%224%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%2262%22%20r%3D%2211%22%20fill%3D%22%23fff%22%20stroke%3D%22%23222%22%20stroke-width%3D%225%22%2F%3E%3Cpolyline%20points%3D%22138%2C28%20140%2C76%20150%2C78%20160%2C76%20162%2C28%22%20fill%3D%22none%22%20stroke%3D%22%230F8579%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22150%2C76%20150%2C118%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22150%2C118%20146%2C156%20148%2C162%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22150%2C118%20154%2C156%20152%2C162%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22186%2C170%20186%2C136%22%20fill%3D%22none%22%20stroke%3D%22%230F8579%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22190.315%2C143.898%20186%2C136%20181.685%2C143.898%22%20fill%3D%22none%22%20stroke%3D%22%230F8579%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"],credit:"示意圖：App 自繪",contain:1}},
  {n:"直臂下壓",en:"Straight-arm pulldown",cue:"專門練闊背的伸展與收縮",
   pri:"闊背肌|Latissimus dorsi",sec:"肱三頭肌 · 長頭|Triceps long head"},
  {n:"傳統硬舉",en:"Conventional deadlift",cue:"槓貼腿、髖主導、背部中立",
@@ -854,6 +865,12 @@ legs:[
   pri:"膕繩肌|Hamstrings",sec:"腓腸肌|Gastrocnemius"},
  {n:"腿伸展",en:"Leg extension",cue:"股四頭補強，膝痛者減重量",
   pri:"股四頭肌|Quadriceps",sec:""},
+ {n:"靠牆蹲",en:"Wall sit",dur:1,cue:"背貼牆、大腿與地面平行，膝蓋在腳踝正上方",
+  pri:"股四頭肌|Quadriceps",sec:"臀大肌|Gluteus maximus;內收肌群|Adductors",
+  steps:["背貼牆站好，雙腳往前約一步、與肩同寬","沿著牆往下滑，直到大腿約與地面平行","膝蓋對準腳尖、在腳踝正上方，整個背貼牆","保持姿勢計時，結束時沿牆慢慢站起"],
+  cues:["膝蓋超過腳尖或往內倒，就把腳再往前放一點","膝蓋不舒服可以蹲淺一點，不必一定到 90 度"],
+  sim:["空氣深蹲","深蹲"],
+  pics:{src:["data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20200%22%3E%3Crect%20width%3D%22300%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cline%20x1%3D%2210%22%20y1%3D%22178%22%20x2%3D%22290%22%20y2%3D%22178%22%20stroke%3D%22%23c9c9c9%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%2240%22%20y%3D%2220%22%20width%3D%2214%22%20height%3D%22158%22%20fill%3D%22%23e8e8e8%22%20stroke%3D%22%23222%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%2252%22%20r%3D%2211%22%20fill%3D%22%23fff%22%20stroke%3D%22%23222%22%20stroke-width%3D%225%22%2F%3E%3Cpolyline%20points%3D%2268%2C66%2068%2C118%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%2268%2C74%2086%2C104%2092%2C118%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%2268%2C118%2096%2C148%20118%2C176%20132%2C176%22%20fill%3D%22none%22%20stroke%3D%22%230F8579%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E","data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20200%22%3E%3Crect%20width%3D%22300%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cline%20x1%3D%2210%22%20y1%3D%22178%22%20x2%3D%22290%22%20y2%3D%22178%22%20stroke%3D%22%23c9c9c9%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%2240%22%20y%3D%2220%22%20width%3D%2214%22%20height%3D%22158%22%20fill%3D%22%23e8e8e8%22%20stroke%3D%22%23222%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%2284%22%20r%3D%2211%22%20fill%3D%22%23fff%22%20stroke%3D%22%23222%22%20stroke-width%3D%225%22%2F%3E%3Cpolyline%20points%3D%2268%2C98%2068%2C140%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%2268%2C106%2096%2C124%20112%2C136%22%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%2268%2C140%20134%2C140%20134%2C176%20148%2C176%22%20fill%3D%22none%22%20stroke%3D%22%230F8579%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22176%2C80%20176%2C128%22%20fill%3D%22none%22%20stroke%3D%22%230F8579%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolyline%20points%3D%22171.685%2C120.102%20176%2C128%20180.315%2C120.102%22%20fill%3D%22none%22%20stroke%3D%22%230F8579%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"],credit:"示意圖：App 自繪",contain:1}},
  {n:"站姿提踵",en:"Standing calf raise",cue:"全幅度、底部確實伸展",
   pri:"腓腸肌|Gastrocnemius",sec:"比目魚肌|Soleus"},
  {n:"六角槓硬舉",en:"Trap bar deadlift",cue:"腰部負擔較低的硬舉版本",
@@ -888,13 +905,13 @@ glutes:[
   pri:"臀中肌|Gluteus medius",sec:"闊筋膜張肌|Tensor fasciae latae"}
 ],
 core:[
- {n:"棒式",en:"Plank",cue:"夾臀收肋，不塌腰不翹臀",
+ {n:"棒式",en:"Plank",dur:1,cue:"夾臀收肋，不塌腰不翹臀",
   pri:"腹橫肌|Transverse abdominis;腹直肌|Rectus abdominis",
   sec:"臀大肌|Gluteus maximus;肩胛穩定肌群|Scapular stabilizers",
   steps:["手肘在肩膀正下方，前臂貼地","夾臀、肋骨下壓、骨盆微後傾","從頭到腳跟保持一直線，正常呼吸"],
   cues:["腰下沉或臀翹高都是沒收好核心","撐到形狀跑掉就該結束，不必硬撐秒數"],
   sim:["側棒式","死蟲"]},
- {n:"側棒式",en:"Side plank",cue:"練腹斜肌與側線穩定",
+ {n:"側棒式",en:"Side plank",dur:1,cue:"練腹斜肌與側線穩定",
   pri:"腹斜肌|Obliques",sec:"臀中肌|Gluteus medius;腰方肌|Quadratus lumborum"},
  {n:"懸垂舉腿",en:"Hanging leg raise",cue:"骨盆後捲才是腹肌在做功",
   pri:"腹直肌 · 下部|Lower rectus abdominis",sec:"髖屈肌群|Hip flexors;前臂屈肌|Forearm flexors",
@@ -1076,6 +1093,16 @@ const EX_INDEX = {};
 PART_KEYS.forEach(p=> (EX[p]||[]).forEach(x=>{ EX_INDEX[x.n] = Object.assign({part:p}, x); }));
 function exInfo(name){ return EX_INDEX[name] || null; }
 function exPart(name){ const i=exInfo(name); return i?i.part:null; }
+/* 次數／秒數：內建標 dur 的動作（預設秒）與自訂動作（預設次）可以切換，記在每筆紀錄的動作上（x.u="s"|"r"）
+   記秒數時 reps 欄位存秒數，重量是額外負重、可留空，不算進訓練量與個人紀錄 */
+function exCanTime(name){ const i=exInfo(name); return i ? !!i.dur : true; }
+function exDefU(name){ const i=exInfo(name); return i&&i.dur ? "s" : "r"; }
+function unitOf(x){ return x&&exCanTime(x.name) ? (x.u==="s"||x.u==="r" ? x.u : exDefU(x.name)) : "r"; }
+function exTimed(x){ return unitOf(x)==="s"; }
+function setStr(x,s){ return exTimed(x) ? ((num(s.w)?s.w+" kg · ":"")+s.reps+" 秒") : s.w+" kg × "+s.reps; }
+function setShort(x,s){ return exTimed(x) ? ((num(s.w)?s.w+"kg ":"")+s.reps+"秒") : s.w+"×"+s.reps; }
+function setVol(x,s){ return exTimed(x) ? 0 : num(s.w)*num(s.reps); }
+function setReady(x,s){ return s.reps!=="" && (exTimed(x) || s.w!==""); }
 function parseMus(s){
   if(!s) return [];
   return s.split(";").filter(Boolean).map(t=>{ const [zh,en]=t.split("|"); return {zh:zh||"", en:en||""}; });
@@ -1273,7 +1300,7 @@ document.addEventListener("focusin",e=>{
 function weekStart(d){ const x=new Date(d); const w=(x.getDay()+6)%7; x.setDate(x.getDate()-w); x.setHours(0,0,0,0); return x; }
 function entryVolume(e){
   if(e.sport!=="strength") return 0;
-  return ((e.data&&e.data.exercises)||[]).reduce((a,x)=>a+x.sets.reduce((b,s)=>b+num(s.w)*num(s.reps),0),0);
+  return ((e.data&&e.data.exercises)||[]).reduce((a,x)=>a+x.sets.reduce((b,s)=>b+setVol(x,s),0),0);
 }
 function streak(){
   const set=new Set(DB.entries.map(e=>e.date));
@@ -1348,7 +1375,7 @@ function openEntrySheet(e){
       ((e.data&&e.data.exercises)||[]).forEach(x=>{
         s.appendChild(el("div",{style:"font-weight:600;margin-top:10px"},x.name));
         s.appendChild(el("div",{style:"font-size:var(--fs-sm);color:var(--ink2)"},
-          x.sets.map((st,i)=>(i+1)+". "+st.w+" kg × "+st.reps).join("　")));
+          x.sets.map((st,i)=>(i+1)+". "+setStr(x,st)).join("　")));
       });
     }
     const row=el("div",{class:"chips",style:"margin-top:18px"});
@@ -1378,7 +1405,7 @@ function recentExercises(n){
     .forEach(e=> ((e.data&&e.data.exercises)||[]).forEach(x=>{
       if(seen.has(x.name)) return; seen.add(x.name);
       const last=x.sets[x.sets.length-1];
-      out.push({name:x.name, part:x.part, date:e.date, last: last? last.w+"×"+last.reps : ""});
+      out.push({name:x.name, part:x.part, date:e.date, last: last? setShort(x,last) : ""});
     }));
   return out.slice(0,n||4);
 }
@@ -1439,7 +1466,7 @@ function repeatLast(date,last){
   L=blankLog("strength",date);
   L.template=(last.data&&last.data.template)||"";
   ((last.data&&last.data.exercises)||[]).forEach(x=>{
-    L.exercises.push({name:x.name, part:x.part, sets:x.sets.map(s=>({w:s.w,reps:s.reps,done:false,t:true}))});
+    L.exercises.push(Object.assign({name:x.name, part:x.part, sets:x.sets.map(s=>({w:s.w,reps:s.reps,done:false,t:true}))}, x.u?{u:x.u}:{}));
   });
   openLog(); toast("已帶入上次的動作與重量");
 }
@@ -1454,7 +1481,7 @@ function stashDraft(){
 }
 function lastSetsFor(name){
   const list=DB.entries.filter(e=>e.sport==="strength").sort((a,b)=>b.date.localeCompare(a.date));
-  for(const e of list){ const x=((e.data&&e.data.exercises)||[]).find(y=>y.name===name); if(x&&x.sets.length) return {sets:x.sets,date:e.date}; }
+  for(const e of list){ const x=((e.data&&e.data.exercises)||[]).find(y=>y.name===name); if(x&&x.sets.length) return {sets:x.sets,date:e.date,u:x.u}; }
   return null;
 }
 function addExercise(name, quiet){
@@ -1463,10 +1490,12 @@ function addExercise(name, quiet){
   // t = 使用者真的動過這一組（系統帶入的上次重量不算）
   const sets = prev ? prev.sets.map(s=>({w:s.w,reps:"",done:false,t:false}))
                     : [{w:"",reps:"",done:false,t:false},{w:"",reps:"",done:false,t:false},{w:"",reps:"",done:false,t:false}];
-  L.exercises.push({name, part: info?info.part:(exPart(name)||"full"), sets});
+  const ex={name, part: info?info.part:(exPart(name)||"full"), sets};
+  if(exCanTime(name)) ex.u=unitOf({name,u:prev&&prev.u});      // 沿用上次選的次數／秒數
+  L.exercises.push(ex);
   if(!quiet){ renderLog(); toast("已加入 "+name); }
 }
-function exVol(x){ return x.sets.reduce((a,s)=>a+num(s.w)*num(s.reps),0); }
+function exVol(x){ return x.sets.reduce((a,s)=>a+setVol(x,s),0); }
 
 function renderLog(){
   const v=$("#v-log"); v.innerHTML="";
@@ -1660,23 +1689,39 @@ function excCard(x,xi){
 
   const info=exInfo(x.name);
   if(info&&info.cue) c.appendChild(el("div",{class:"cue"},info.cue));
+  if(exCanTime(x.name)){
+    const ur=el("div",{class:"workout-unit"});
+    ur.appendChild(el("span",null,"記錄方式"));
+    const seg=el("div",{class:"workout-unit-seg",role:"group","aria-label":"記錄方式"});
+    [["r","次數"],["s","秒數"]].forEach(([u,lab])=>{
+      const b=el("button",{"aria-pressed":String(unitOf(x)===u)},lab);
+      b.addEventListener("click",()=>{ if(unitOf(x)===u) return; x.u=u;
+        if(u==="s" && KP.ex===xi && KP.f==="w") KP.f="reps";
+        renderLog(); if(KP.ex===xi && !$("#pad").hidden) renderPad();
+        toast(u==="s"?"「"+x.name+"」改記秒數":"「"+x.name+"」改記次數"); });
+      seg.appendChild(b);
+    });
+    ur.appendChild(seg); c.appendChild(ur);
+  }
 
   const prev=lastSetsFor(x.name);
   x.sets.forEach((s,si)=>{
     const r=el("div",{class:"set"});
     r.appendChild(el("span",{class:"no"},String(si+1)));
-    const w=el("button",{class:"w"+(KP.ex===xi&&KP.set===si&&KP.f==="w"?" sel":"")}, s.w===""?"—":String(s.w));
+    const tm=exTimed(x);
+    const w=el("button",{class:"w"+(KP.ex===xi&&KP.set===si&&KP.f==="w"?" sel":"")}, (s.w===""||(tm&&!num(s.w)))?"—":String(s.w));
     w.addEventListener("click",()=>selectCell(xi,si,"w"));
     r.appendChild(w);
-    r.appendChild(el("span",{class:"x"},"kg ×"));
+    r.appendChild(el("span",{class:"x"},tm?"kg 負重 ·":"kg ×"));
     const rp=el("button",{class:"r"+(KP.ex===xi&&KP.set===si&&KP.f==="reps"?" sel":"")}, s.reps===""?"—":String(s.reps));
     rp.addEventListener("click",()=>selectCell(xi,si,"reps"));
     r.appendChild(rp);
+    if(tm) r.appendChild(el("span",{class:"x"},"秒"));
     const ls=prev&&prev.sets[si];
-    r.appendChild(el("span",{class:"last"},ls?"上次\n"+ls.w+"×"+ls.reps:""));
+    r.appendChild(el("span",{class:"last"},ls?"上次\n"+setShort({name:x.name,u:prev.u},ls):""));
     const ok=el("button",{class:"ok","aria-pressed":String(!!s.done)},"✓");
     ok.addEventListener("click",()=>{ s.done=!s.done; s.t=true;
-      if(s.done&&s.w!==""&&s.reps!=="") nextCell();
+      if(s.done&&setReady(x,s)) nextCell();
       if(s.done&&!rest.t) startRest(90);            // 打勾完成一組也開始休息倒數（跟「下一組」一樣）
       renderLog(); });
     r.appendChild(ok);
@@ -1692,6 +1737,7 @@ function excCard(x,xi){
     const same=el("button",{class:"btn sm pri"},"全部同上次");
     same.addEventListener("click",()=>{
       x.sets=prev.sets.map(s=>({w:s.w,reps:s.reps,done:true,t:true}));
+      if(exCanTime(x.name)) x.u=unitOf({name:x.name,u:prev.u});
       renderLog(); toast("已套用上次的 "+prev.sets.length+" 組");
     });
     f.appendChild(same);
@@ -1699,7 +1745,7 @@ function excCard(x,xi){
   const del=el("button",{class:"btn sm dim"},"移除");
   del.addEventListener("click",async()=>{ if(await ask("移除「"+x.name+"」？",{sub:"這個動作已輸入的組數會一起移除。",ok:"移除",danger:true})){ L.exercises.splice(xi,1); KP.ex=-1; renderLog(); } });
   f.appendChild(del);
-  f.appendChild(el("span",{class:"vol"}, fmt(exVol(x))+" kg·次"));
+  f.appendChild(el("span",{class:"vol"}, exTimed(x) ? "共 "+fmt(x.sets.reduce((a,s)=>a+num(s.reps),0))+" 秒" : fmt(exVol(x))+" kg·次"));
   c.appendChild(f);
   return c;
 }
@@ -1719,7 +1765,7 @@ function openExercisePicker(){
         const i=exInfo(n); if(i) t.appendChild(el("span",{class:"tag"},i.en));
         b.appendChild(t);
         const lp=lastSetsFor(n);
-        if(lp) b.appendChild(el("div",{class:"m"},"上次 "+lp.sets.map(s=>s.w+"×"+s.reps).join("　")+" · "+md(lp.date)));
+        if(lp) b.appendChild(el("div",{class:"m"},"上次 "+lp.sets.map(s=>setShort({name:n,u:lp.u},s)).join("　")+" · "+md(lp.date)));
         b.addEventListener("click",()=>{ closeSheet(); addExercise(n); });
         list.appendChild(b);
       });
@@ -1827,9 +1873,9 @@ function saveLog(){
   if(L.sport==="strength"){
     data.template=L.template||"";
     // 只存真的有次數的組（避免課表自動帶入的重量被當成做過）
-    data.exercises=L.exercises.map(x=>({name:x.name,part:x.part,
-      sets:x.sets.filter(s=>s.reps!=="" && num(s.reps)>0).map(s=>({w:num(s.w),reps:num(s.reps)}))})).filter(x=>x.sets.length);
-    if(!data.exercises.length){ toast("請至少填一組的次數"); return; }
+    data.exercises=L.exercises.map(x=>Object.assign({name:x.name,part:x.part,
+      sets:x.sets.filter(s=>s.reps!=="" && num(s.reps)>0).map(s=>({w:num(s.w),reps:num(s.reps)}))}, exCanTime(x.name)?{u:unitOf(x)}:{})).filter(x=>x.sets.length);
+    if(!data.exercises.length){ toast("請至少填一組的次數或秒數"); return; }
   } else {
     const chk=beforeSaveExt(L);        // HYROX / 間歇 / 混合健身的檢查與整理（M2）
     if(chk===false) return;
@@ -1880,6 +1926,7 @@ function nextCell(){
   if(KP.f==="w"){ KP.f="reps"; }
   else if(KP.set < x.sets.length-1){ KP.set++; KP.f="w"; }
   else if(KP.ex < L.exercises.length-1){ KP.ex++; KP.set=0; KP.f="w"; }
+  if(KP.f==="w" && exTimed(L.exercises[KP.ex])) KP.f="reps";   // 棒式類直接輸入秒數
   KP.buf=null;
 }
 function cur(){ return (KP.ex>=0 && L && L.exercises[KP.ex]) ? L.exercises[KP.ex].sets[KP.set] : null; }
@@ -1954,7 +2001,8 @@ function renderPad(){
   p.innerHTML="";
   const st=el("div",{class:"st"});
   st.appendChild(el("span",null,"正在輸入"));
-  st.appendChild(el("b",null,x.name+" · 第 "+(KP.set+1)+" 組 · "+(KP.f==="w"?"重量":"次數")));
+  const tmd=exTimed(x);
+  st.appendChild(el("b",null,x.name+" · 第 "+(KP.set+1)+" 組 · "+(KP.f==="w"?(tmd?"負重（可留空）":"重量"):(tmd?"秒數":"次數"))));
   const rb=el("button",{class:"btn sm rest"}, rest.t?("⏱ 休息 "+mmss(rest.left)):"⏱ 休息");
   rb.addEventListener("click",()=> rest.t?stopRest():startRest(90));
   st.appendChild(rb);
@@ -1965,11 +2013,13 @@ function renderPad(){
 
   const keys=el("div",{class:"keys"});
   const prev=lastSetsFor(x.name);
-  const layout=[["1"],["2"],["3"],["同上次","alt"],["4"],["5"],["6"],["−2.5","alt"],
-                ["7"],["8"],["9"],["+2.5","alt"],[".",""],["0"],["⌫",""],["下一組","go"]];
+  const sec=tmd&&KP.f==="reps";
+  const layout=[["1"],["2"],["3"],["同上次","alt"],["4"],["5"],["6"],[sec?"−5":"−2.5","alt"],
+                ["7"],["8"],["9"],[sec?"+5":"+2.5","alt"],[sec?"":".",""],["0"],["⌫",""],["下一組","go"]];
   layout.forEach(([k,cls])=>{
     const b=el("button",{class:cls||""},k);
-    b.addEventListener("click",()=>padKey(k,prev));
+    if(!k){ b.disabled=true; b.setAttribute("aria-hidden","true"); b.style.visibility="hidden"; }
+    else b.addEventListener("click",()=>padKey(k,prev));
     keys.appendChild(b);
   });
   p.appendChild(keys);
@@ -1988,16 +2038,16 @@ function padKey(k,prev){
     const nv=curv.slice(0,-1); s[field]=nv; KP.buf="typing";
   } else if(k==="同上次"){
     const ls=prev&&prev.sets[KP.set];
-    if(ls){ s.w=ls.w; s.reps=ls.reps; toast("已套用上次 "+ls.w+"×"+ls.reps); }
+    if(ls){ s.w=ls.w; s.reps=ls.reps; toast("已套用上次 "+setShort({name:L.exercises[KP.ex].name,u:prev.u},ls)); }
     else toast("這個動作還沒有上次紀錄");
     KP.buf=null;
-  } else if(k==="−2.5"||k==="+2.5"){
-    const d=k==="+2.5"?2.5:-2.5;
+  } else if(k==="−2.5"||k==="+2.5"||k==="−5"||k==="+5"){
+    const d=(k[0]==="+"?1:-1)*num(k.slice(1));
     const base=seedValue(L.exercises[KP.ex],KP.set,field);
     s[field]=Math.max(0, Math.round((base+d)*100)/100);
     KP.buf=null;
   } else if(k==="下一組"){
-    if(s.w!==""&&s.reps!=="") s.done=true;
+    if(setReady(L.exercises[KP.ex],s)) s.done=true;
     nextCell();
     if(rest.t==null && s.done) startRest(90);
     renderLog(); renderPad(); scrollToCell(); return;
@@ -2134,7 +2184,7 @@ function renderStrengthStats(v){
   // 部位訓練量
   const pv={};
   DB.entries.filter(e=>e.sport==="strength").forEach(e=>
-    ((e.data&&e.data.exercises)||[]).forEach(x=>{ pv[x.part]=(pv[x.part]||0)+x.sets.reduce((a,s)=>a+num(s.w)*num(s.reps),0); }));
+    ((e.data&&e.data.exercises)||[]).forEach(x=>{ pv[x.part]=(pv[x.part]||0)+x.sets.reduce((a,s)=>a+setVol(x,s),0); }));
   const parts=Object.keys(pv).map(p=>({k:PARTS[p]?PARTS[p].n:p,v:pv[p]})).sort((a,b)=>b.v-a.v);
   if(parts.length){
     v.appendChild(el("div",{class:"lab"},"部位訓練量 KG·次"));
@@ -2146,7 +2196,7 @@ function renderStrengthStats(v){
   const best={};
   DB.entries.filter(e=>e.sport==="strength").forEach(e=>
     ((e.data&&e.data.exercises)||[]).forEach(x=> x.sets.forEach(s=>{
-      const w=num(s.w),r=num(s.reps); if(!w||!r) return;
+      const w=num(s.w),r=num(s.reps); if(!w||!r||exTimed(x)) return;
       const b=best[x.name];
       if(!b || w>b.w || (w===b.w && r>b.r)) best[x.name]={w,r,date:e.date};
     })));
@@ -2401,7 +2451,7 @@ function openTutorial(name, from){
   const h=el("div",{class:"tut-h"});
   h.appendChild(el("div",{class:"part"}, PARTS[x.part].n + (x.pri? " · "+parseMus(x.pri).map(m=>m.zh.split(" · ")[0]).slice(0,2).join(" · ") : "")));
   h.appendChild(el("h1",null,x.n));
-  h.appendChild(el("div",{class:"en"}, x.en + (x.steps?" · 肌力 · 動態":"")));
+  h.appendChild(el("div",{class:"en"}, x.en + (x.steps?(x.dur?" · 肌力 · 靜態":" · 肌力 · 動態"):"")));
   v.appendChild(h);
 
   if(fxId(x.n)) v.appendChild(fxFigure(fxId(x.n)));
@@ -5957,11 +6007,11 @@ function exportCsv(){
   toast("已匯出 CSV");
 }
 function exportSets(){
-  const head=["日期","部位","動作","組別","重量(kg)","次數","訓練量"];
+  const head=["日期","部位","動作","組別","重量(kg)","次數","訓練量","單位"];
   const rows=[];
   DB.entries.filter(e=>e.sport==="strength").sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>
     ((e.data&&e.data.exercises)||[]).forEach(x=> x.sets.forEach((s,i)=>
-      rows.push([e.date,PARTS[x.part]?PARTS[x.part].n:x.part,x.name,i+1,s.w,s.reps,Math.round(num(s.w)*num(s.reps)*10)/10]))));
+      rows.push([e.date,PARTS[x.part]?PARTS[x.part].n:x.part,x.name,i+1,s.w,s.reps,Math.round(setVol(x,s)*10)/10,exTimed(x)?"秒":"次"]))));
   if(!rows.length){ toast("還沒有重訓紀錄"); return; }
   download("重訓逐組_"+today()+".csv","﻿"+[head].concat(rows).map(r=>r.map(csvCell).join(",")).join("\n"),"text/csv;charset=utf-8");
   toast("已匯出逐組 CSV");
