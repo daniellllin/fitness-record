@@ -182,6 +182,15 @@ a.rowcard{text-decoration:none;color:var(--ink)}
 .exc .h .tag{font-size:var(--fs-xs);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 8px;background:none;font-weight:400}
 .exc .h .tut{margin-left:auto;font-size:var(--fs-sm);color:var(--acc);font-weight:600;white-space:nowrap}
 .exc .cue{font-size:var(--fs-sm);color:var(--mut);padding:0 14px 8px}
+.workout-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 4px;font-size:var(--fs-sm)}
+.workout-dl dt{color:var(--mut)}
+.workout-dl dd{margin:0;color:var(--ink);font-variant-numeric:tabular-nums}
+.workout-sx{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:16px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r2);font-size:var(--fs-sm);color:var(--ink2)}
+.workout-sx b{color:var(--ink)}
+.workout-sx span{flex:1 1 200px}
+.workout-sx.ok b{color:var(--good-ink)}
+.workout-sx.warn{border-color:var(--warn)}
+.workout-sx.warn b{color:var(--warn-ink)}
 .workout-unit{display:flex;align-items:center;gap:10px;padding:0 14px 10px;font-size:var(--fs-xs);color:var(--mut)}
 .workout-unit-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .workout-unit-seg button{min-height:44px;min-width:64px;padding:4px 14px;font-size:var(--fs-sm);color:var(--ink2);background:none}
@@ -632,7 +641,7 @@ details.how{margin-top:8px}details.how summary{font-size:var(--fs-sm);color:var(
    M1：手機版介面、重訓逐組輸入、內建動作教學
    M2：HYROX、間歇與混合健身改版、賽事、週報
    ============================================================ */
-const APP = { beta:false, demo:true, ver:"m4.8 示範版" };
+const APP = { beta:false, demo:true, ver:"m4.9 示範版" };
 
 const SPORTS = {
   strength:{ n:"重量訓練", ico:"🏋️" },
@@ -1359,20 +1368,57 @@ function entryRow(e){
   c.addEventListener("click",()=>openEntrySheet(e));
   return c;
 }
+/* 一筆紀錄的詳細資料：完整欄位、Sparky 送出狀態、編輯／刪除 */
+const DETAIL_KEYS=[["type","類型"],["dist",""],["hr","平均心率"],["gain","爬升"],["power","平均功率"],["alt","最高海拔"],
+  ["packkg","背包重量"],["pool","場地"],["stroke","主要泳姿"],["sets","課表內容"],["games","局數"],["place","地點 / 路線"],["partner","球友 / 對手"]];
+function detailRows(e){
+  const d=e.data||{}, rows=[];
+  rows.push(["日期",mdw(e.date)]);
+  rows.push(["時長",num(e.duration)>0?e.duration+" 分鐘":"沒有填"]);
+  rows.push(["自覺強度",e.rpe==null||e.rpe===""?"沒有填":"RPE "+e.rpe]);
+  if(["run","bike","swim","climb","hike","badminton"].includes(e.sport)){
+    DETAIL_KEYS.forEach(([k,lab])=>{
+      const v=d[k]; if(v==null||v==="") return;
+      if(k==="dist") rows.push(["距離",e.sport==="swim"?v+" m":v+" km"]);
+      else if(k==="gain"||k==="alt") rows.push([lab,v+" m"]);
+      else if(k==="power") rows.push([lab,v+" W"]);
+      else if(k==="hr") rows.push([lab,v+" bpm"]);
+      else if(k==="packkg") rows.push([lab,v+" kg"]);
+      else rows.push([lab,String(v)]);
+    });
+    const mins=num(e.duration), dist=num(d.dist);
+    if(mins>0&&dist>0){
+      if(e.sport==="swim") rows.push(["每 100m 配速",paceStr(mins/(dist/100))+" /100m"]);
+      else if(e.sport==="bike") rows.push(["均速",fmt(dist/(mins/60))+" km/h"]);
+      else if(e.sport==="run"||e.sport==="hike") rows.push(["配速",paceStr(mins/dist)+" /km"]);
+    }
+  }
+  return rows;
+}
+/* Sparky 送出狀態：{ok, text, canSend} */
+function sxStatus(e){
+  if(e.src==="health") return {ok:true,text:"來自 Apple 健康，本來就在 Sparky 裡"};
+  const m=DB.sx[e.id];
+  if(m&&m.hk) return {ok:true,text:"Sparky 已有同一天 Apple 健康的"+SPORTS[e.sport].n+"，改用那筆的實際熱量，這筆不重複送"};
+  if(m&&m.id&&!m.stale) return {ok:true,text:"已送到 Sparky"+(m.kcal?"（估算 "+Math.round(m.kcal)+" 大卡）":"")};
+  if(!Sparky.on()) return {ok:false,text:"這台裝置沒有連接 Sparky，所以沒有送出。到「我的」→「飲食與健康數據」連接後會自動補送最近 7 天"};
+  if(Sparky.acctHold) return {ok:false,text:"Sparky 帳號待確認，暫停寫入。到首頁上方的提示按「是我的帳號」後會自動補送"};
+  if(!(num(e.duration)>0)) return {ok:false,text:"沒有填時長，無法估算熱量，所以沒有送到 Sparky。按「編輯」補上時長就會送出"};
+  const err=SparkyEx.err[e.id];
+  if(m&&m.stale) return {ok:false,canSend:true,text:"修改還沒更新到 Sparky"+(err?"：上次失敗（"+err+"）":"，稍後會自動更新")};
+  if(err) return {ok:false,canSend:true,text:"上次送出失敗："+err};
+  const old=e.date<dstr(new Date(Date.now()-6*864e5));
+  return {ok:false,canSend:true,text:old?"還沒送到 Sparky（超過 7 天的紀錄不會自動補送）":"還沒送到 Sparky，稍後會自動補送"};
+}
 function openEntrySheet(e){
   openSheet(s=>{
     const h=el("h2",null,SPORTS[e.sport].n);
     h.appendChild(el("span",{class:"r"},mdw(e.date)));
     s.appendChild(h);
     s.appendChild(el("p",{style:"font-size:var(--fs-md);color:var(--ink2);margin:6px 0 14px"},describe(e)));
-    if(e.note) s.appendChild(el("p",{style:"font-size:var(--fs-sm);color:var(--mut);margin:0 0 14px"},"📝 "+e.note));
-    if(e.src==="health"){
-      s.appendChild(el("div",{class:"sub",style:"margin:0 0 6px"},"這筆來自 Apple 健康（經 SparkyFitness 同步），熱量已算進當天的消耗。補上自覺強度，週報的訓練負荷會更準（沒填以 5 計算）。"));
-      s.appendChild(el("div",{class:"lab",style:"margin-top:4px"},"自覺強度 1–10"));
-      s.appendChild(chipRow(["1","2","3","4","5","6","7","8","9","10"],e.rpe==null?"":String(e.rpe),v=>{
-        const x=DB.entries.find(y=>y.id===e.id); if(!x) return; x.rpe=num(v); e.rpe=x.rpe; save();
-        const pd=s.querySelector("p"); if(pd) pd.textContent=describe(x); toast("已更新自覺強度"); }));
-    }
+    const dl=el("dl",{class:"workout-dl"});
+    detailRows(e).forEach(([k,v])=>{ dl.appendChild(el("dt",null,k)); dl.appendChild(el("dd",null,v)); });
+    s.appendChild(dl);
     if(e.sport==="strength"){
       ((e.data&&e.data.exercises)||[]).forEach(x=>{
         s.appendChild(el("div",{style:"font-weight:600;margin-top:10px"},x.name));
@@ -1380,7 +1426,43 @@ function openEntrySheet(e){
           x.sets.map((st,i)=>(i+1)+". "+setStr(x,st)).join("　")));
       });
     }
+    const mv=(e.data&&Array.isArray(e.data.moves))?e.data.moves.filter(m=>m&&m.n):[];
+    if(mv.length&&(e.sport==="crossfit"||e.sport==="hiit")){
+      s.appendChild(el("div",{style:"font-weight:600;margin-top:12px"},"動作"));
+      s.appendChild(el("div",{style:"font-size:var(--fs-sm);color:var(--ink2)"},
+        mv.map(m=>m.n+(m.kg!==""&&m.kg!=null?" "+m.kg+" kg":"")+(m.reps!==""&&m.reps!=null?" × "+m.reps:"")).join("　")));
+    }
+    if(e.note) s.appendChild(el("p",{style:"font-size:var(--fs-sm);color:var(--mut);margin:12px 0 0"},"📝 "+e.note));
+    if(e.src==="health"){
+      s.appendChild(el("div",{class:"sub",style:"margin:12px 0 6px"},"這筆來自 Apple 健康（經 SparkyFitness 同步），熱量已算進當天的消耗。補上自覺強度，週報的訓練負荷會更準（沒填以 5 計算）。"));
+      s.appendChild(el("div",{class:"lab",style:"margin-top:4px"},"自覺強度 1–10"));
+      s.appendChild(chipRow(["1","2","3","4","5","6","7","8","9","10"],e.rpe==null?"":String(e.rpe),v=>{
+        const x=DB.entries.find(y=>y.id===e.id); if(!x) return; x.rpe=num(v); x.updatedAt=new Date().toISOString(); e.rpe=x.rpe; save();
+        const pd=s.querySelector("p"); if(pd) pd.textContent=describe(x); toast("已更新自覺強度"); }));
+    }
+    // Sparky 狀態
+    const st=sxStatus(e);
+    const sx=el("div",{class:"workout-sx"+(st.ok?" ok":" warn")});
+    sx.appendChild(el("b",null,"Sparky"));
+    sx.appendChild(el("span",null,st.text));
+    if(st.canSend&&Sparky.on()&&!Sparky.acctHold){
+      const sb=el("button",{class:"btn sm"},"立即送出");
+      sb.addEventListener("click",async()=>{
+        sb.disabled=true; sb.textContent="送出中…";
+        try{ await SparkyEx.syncOne(DB.entries.find(y=>y.id===e.id)||e); toast("已送到 Sparky"); }
+        catch(err){ toast("送出失敗："+(err.message||err)); }
+        const x=DB.entries.find(y=>y.id===e.id); if(x) openEntrySheet(x);
+      });
+      sx.appendChild(sb);
+    }
+    s.appendChild(sx);
+
     const row=el("div",{class:"chips",style:"margin-top:18px"});
+    if(e.src!=="health"){
+      const ed=el("button",{class:"btn pri"},"編輯");
+      ed.addEventListener("click",()=>editEntry(e));
+      row.appendChild(ed);
+    }
     const del=el("button",{class:"btn crit"},"刪除這筆");
     del.addEventListener("click",async()=>{
       if(!(await ask("刪除 "+md(e.date)+" 的"+SPORTS[e.sport].n+"紀錄？",{sub:"刪除後無法復原。",ok:"刪除",danger:true}))) return;
@@ -1395,6 +1477,23 @@ function openEntrySheet(e){
     row.appendChild(del); row.appendChild(cl);
     s.appendChild(row);
   });
+}
+/* 編輯：用原本的記錄表單帶入這筆的內容，儲存時更新同一筆（id 不變） */
+async function editEntry(e){
+  if(DB.draft && !(await ask("有一筆未完成的草稿",{sub:"編輯這筆紀錄會取代那份草稿。",ok:"繼續編輯",danger:true}))) return;
+  closeSheet();
+  const back=(view==="history"||view==="home"||view==="stats")?view:"home";
+  L=blankLog(e.sport,e.date);
+  L.editId=e.id; L.back=back;
+  L.duration=num(e.duration)>0?String(e.duration):"";
+  L.rpe=e.rpe==null||e.rpe===""?"":String(e.rpe);
+  L.note=e.note||"";
+  if(e.sport==="strength"){
+    L.template=(e.data&&e.data.template)||"";
+    L.exercises=((e.data&&e.data.exercises)||[]).map(x=>Object.assign({name:x.name,part:x.part,
+      sets:x.sets.map(s=>({w:(s.w===0&&exTimed(x))?"":s.w,reps:s.reps,done:true,t:true}))}, x.u?{u:x.u}:{}));
+  } else L.data=JSON.parse(JSON.stringify(e.data||{}));
+  openLog();
 }
 
 /* ============================================================
@@ -1483,7 +1582,7 @@ function stashDraft(){
 }
 function lastSetsFor(name){
   const list=DB.entries.filter(e=>e.sport==="strength").sort((a,b)=>b.date.localeCompare(a.date));
-  for(const e of list){ const x=((e.data&&e.data.exercises)||[]).find(y=>y.name===name); if(x&&x.sets.length) return {sets:x.sets,date:e.date,u:x.u}; }
+  for(const e of list){ if(L&&L.editId&&e.id===L.editId) continue; const x=((e.data&&e.data.exercises)||[]).find(y=>y.name===name); if(x&&x.sets.length) return {sets:x.sets,date:e.date,u:x.u}; }
   return null;
 }
 function addExercise(name, quiet){
@@ -1523,7 +1622,7 @@ function renderLog(){
   const hd=el("div",{class:"formhead"});
   const h1=el("h1",null,sp.n);
   hd.appendChild(h1);
-  hd.appendChild(el("div",{class:"meta"}, mdw(L.date)));
+  hd.appendChild(el("div",{class:"meta"}, mdw(L.date)+(L.editId?" · 編輯中":"")));
   v.appendChild(hd);
 
   if(L.sport==="strength") renderStrengthBody(v);
@@ -1549,7 +1648,7 @@ function renderLog(){
   const foot=el("div",{style:"display:flex;gap:10px;margin:18px 0 10px"});
   const cancel=el("button",{class:"btn",id:"btn-cancel-log",style:"flex:none;padding:13px 18px"},"取消");
   cancel.addEventListener("click",confirmLeave);
-  const ok=el("button",{class:"btn pri",id:"btn-save-log",style:"flex:1;padding:13px"},"儲存這筆紀錄");
+  const ok=el("button",{class:"btn pri",id:"btn-save-log",style:"flex:1;padding:13px"},L.editId?"儲存修改":"儲存這筆紀錄");
   ok.addEventListener("click",saveLog);
   foot.appendChild(cancel); foot.appendChild(ok);
   v.appendChild(foot);
@@ -1883,6 +1982,22 @@ function saveLog(){
     if(chk===false) return;
     data=JSON.parse(JSON.stringify(L.data||{}));
     if(!L.duration && !Object.keys(data).length){ toast("請至少填寫時長"); return; }
+  }
+  if(L.editId){
+    const i=DB.entries.findIndex(x=>x.id===L.editId);
+    if(i>=0){
+      const old=DB.entries[i];
+      const e=Object.assign({},old,{ date:L.date, duration:num(L.duration), rpe:L.rpe===""?null:num(L.rpe), note:L.note||"",
+        data, updatedAt:new Date().toISOString() });
+      DB.entries[i]=e;
+      const m=DB.sx[e.id]; if(m&&m.id) DB.sx[e.id]=Object.assign({},m,{stale:1});   // Sparky 那筆要換成新的內容
+      const back=L.back||"home"; DB.draft=null; L=null;
+      stopRest(); save();
+      SparkyEx.syncOne(e).catch(()=>{});
+      toast("已更新 "+mdw(e.date)+" "+SPORTS[e.sport].n);
+      go(back); return;
+    }
+    toast("原本這筆已被刪除，改存成新的一筆");
   }
   const e={ id:Date.now()+"-"+Math.random().toString(36).slice(2,7), sport:L.sport, date:L.date,
     duration:num(L.duration), rpe:L.rpe===""?null:num(L.rpe), note:L.note||"",
@@ -5081,10 +5196,19 @@ const SparkyEx={
   async dayEntries(date){ const r=await Sparky.get("/api/exercise-entries/by-date?selectedDate="+date); return Array.isArray(r)?r:[]; },
   isOurs(x){ return String(x&&x.notes||"").startsWith(SX_TAG); },
   hkMatch(list,e){ const re=HK_NAMES[e.sport]; return list.some(x=>!this.isOurs(x)&&re&&re.test(String(x.exercise_name||(x.exercise_snapshot&&x.exercise_snapshot.name)||x.name||""))&&num(x.calories_burned)>0); },
+  err:{},
   async syncOne(e,list){
+    try{ await this._syncOne(e,list); if(e) delete this.err[e.id]; }
+    catch(x){ if(e) this.err[e.id]=(x&&x.message)||String(x); throw x; }
+  },
+  async _syncOne(e,list){
     if(!Sparky.on()||!e||!SPORTS[e.sport]) return;
-    const m=DB.sx[e.id];
+    let m=DB.sx[e.id];
     list=list||await this.dayEntries(e.date);
+    if(m&&m.stale){                                 // 紀錄改過：刪掉 Sparky 上舊的那筆再重送
+      if(m.id){ await this.del(m.id); list=list.filter(x=>x.id!==m.id); }
+      delete DB.sx[e.id]; save({quiet:true}); m=undefined;
+    }
     if(this.hkMatch(list,e)){                      // Apple 健康已有實際值
       if(m&&m.id){ await this.del(m.id); }
       if(!m||!m.hk){ DB.sx[e.id]={hk:1}; save({quiet:true}); }
@@ -6186,7 +6310,7 @@ function mergeDB(local,remote){
   remote.entries.forEach(e=>{ if(e&&e.id) map[e.id]=e; });
   local.entries.forEach(e=>{ if(!e||!e.id) return;
     const r=map[e.id];
-    if(!r||String(e.createdAt||"")>String(r.createdAt||"")) map[e.id]=e; });
+    if(!r||String(e.updatedAt||e.createdAt||"")>String(r.updatedAt||r.createdAt||"")) map[e.id]=e; });
   out.entries=Object.keys(map).map(k=>map[k]).filter(e=>!out.deleted[e.id]);
   const ce={};
   [remote.customExercises,local.customExercises].forEach(src=>{
@@ -6194,6 +6318,8 @@ function mergeDB(local,remote){
   out.customExercises=ce;
   out.exLinks=Object.assign({},remote.exLinks,local.exLinks);
   out.sx=Object.assign({},remote.sx,local.sx);
+  for(const k in remote.sx){ const a=local.sx[k], b=remote.sx[k];      // 修改過要重送的標記不能被另一台的舊對應蓋掉
+    if(a&&b&&b.stale&&!a.stale&&a.id===b.id) out.sx[k]=b; }
   const tm={};                                   // 以名稱為識別，避免新舊 id 造成同名重複
   remote.templates.forEach(t=> tm[String(t.name||t.id)]=t);
   local.templates.forEach(t=> tm[String(t.name||t.id)]=t);
