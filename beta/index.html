@@ -649,7 +649,7 @@ details.how{margin-top:8px}details.how summary{font-size:var(--fs-sm);color:var(
    M1：手機版介面、重訓逐組輸入、內建動作教學
    M2：HYROX、間歇與混合健身改版、賽事、週報
    ============================================================ */
-const APP = { beta:true, ver:"m4-beta.42" };
+const APP = { beta:true, ver:"m4-beta.43" };
 
 const SPORTS = {
   strength:{ n:"重量訓練", ico:"🏋️" },
@@ -3261,10 +3261,17 @@ function movePicker(onPick,startPart){
         names=Object.values(EX_INDEX).filter(x=>(x.n+x.en).toLowerCase().includes(ql)).map(x=>x.n);
         Object.values(DB.customExercises).forEach(a=>(a||[]).forEach(n=>{ if(n.toLowerCase().includes(ql)&&!names.includes(n)) names.push(n); }));
         const own=el("button",{class:"rowcard"});
-        const t=el("div",{class:"t"}); t.appendChild(el("b",null,"加入「"+q+"」")); t.appendChild(el("span",{class:"tag tag-badge"},"自訂"));
+        const t=el("div",{class:"t"}); t.appendChild(el("b",null,"加入「"+q+"」")); t.appendChild(el("span",{class:"tag tag-badge"},"存到「"+PARTS[part].n+"」"));
         own.appendChild(t);
-        own.addEventListener("click",()=>{ closeSheet(); onPick(q); });
-        list.appendChild(own);
+        own.addEventListener("click",()=>{
+          const name=q.trim(); closeSheet(); if(!name) return;
+          // 自己輸入的動作存進自訂動作（放在目前選的分類），下次搜尋或在分類裡就找得到
+          if(!EX_INDEX[name] && !Object.keys(DB.customExercises).some(k=>(DB.customExercises[k]||[]).includes(name))){
+            DB.customExercises[part]=(DB.customExercises[part]||[]).concat(name); save();
+            setTimeout(()=>toast("已把「"+name+"」存到「"+PARTS[part].n+"」的自訂動作"),300);
+          }
+          onPick(name); });
+        if(!names.includes(q.trim())) list.appendChild(own);         // 已經有同名的動作就不再顯示「加入」
       } else names=(EX[part]||[]).map(x=>x.n).concat((DB.customExercises[part]||[]).filter(n=>!EX_INDEX[n]));
       names.forEach(n=>{
         const b=el("button",{class:"rowcard"});
