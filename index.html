@@ -181,6 +181,16 @@ a.rowcard{text-decoration:none;color:var(--ink)}
 .exc .h .tag{font-size:var(--fs-xs);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 8px;background:none;font-weight:400}
 .exc .h .tut{margin-left:auto;font-size:var(--fs-sm);color:var(--acc);font-weight:600;white-space:nowrap}
 .exc .cue{font-size:var(--fs-sm);color:var(--mut);padding:0 14px 8px}
+.workout-mvu{min-width:44px;min-height:44px;padding:4px 8px;border:1px solid var(--line);border-radius:999px;font-size:var(--fs-sm);color:var(--acc);font-weight:600;background:none}
+.mvrow.workout-mvrow{display:block}
+.workout-mvtop{display:flex;align-items:center;gap:10px}
+.workout-mvtop .mvt{flex:1;min-width:0}
+.workout-mvctl{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.workout-mvrow .nin{-moz-appearance:textfield;appearance:textfield}
+.workout-mvrow .nin::-webkit-inner-spin-button,.workout-mvrow .nin::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.workout-mvrow .mvt b{overflow-wrap:anywhere}
+.workout-mvrow .nin{width:68px;flex:none;padding-left:6px;padding-right:6px}
+.workout-mvlist{margin:4px 0 0;padding-left:22px;font-size:var(--fs-sm);color:var(--ink2);line-height:1.7}
 .workout-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 4px;font-size:var(--fs-sm)}
 .workout-dl dt{color:var(--mut)}
 .workout-dl dd{margin:0;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -639,7 +649,7 @@ details.how{margin-top:8px}details.how summary{font-size:var(--fs-sm);color:var(
    M1：手機版介面、重訓逐組輸入、內建動作教學
    M2：HYROX、間歇與混合健身改版、賽事、週報
    ============================================================ */
-const APP = { beta:false, ver:"m4.9" };
+const APP = { beta:false, ver:"m4.10" };
 
 const SPORTS = {
   strength:{ n:"重量訓練", ico:"🏋️" },
@@ -990,6 +1000,11 @@ full:[
 ],
 /* HYROX 八站（距離與重量以當季官方規則為準） */
 hyrox:[
+ {n:"跑步",en:"Run",cue:"站後接跑：先小步快頻找回節奏，再回到目標配速",
+  pri:"股四頭肌|Quadriceps;小腿|Calves",sec:"臀大肌|Gluteus maximus;膕繩肌|Hamstrings;核心|Core",
+  steps:["出站後前 100–200 m 先縮小步幅、提高步頻","呼吸穩下來後，回到目標配速","上身微微前傾、手臂前後擺，不要左右晃","進站前最後一段稍微放慢，讓心率先降一點"],
+  cues:["站後腿很重是正常的，先求節奏再求速度","比賽是 8 段 1 km，平常可用 200–1000 m 搭配站點練「站後跑」"],
+  sim:["滑雪機","划船機"]},
  {n:"滑雪機",en:"SkiErg",cue:"髖鉸鏈帶動下拉，不是只用手臂",
   pri:"闊背肌|Latissimus dorsi;肱三頭肌|Triceps brachii",sec:"核心|Core;臀大肌|Gluteus maximus",
   steps:["站在機器前，雙手握把高舉","髖往後推、身體前傾，手臂往下拉到大腿旁","站直回到起始，讓握把回升","維持穩定的節奏與配速"],
@@ -1355,7 +1370,7 @@ function entryRow(e){
   t.appendChild(el("b",null,SPORTS[e.sport]?SPORTS[e.sport].n:e.sport));
   const sub=e.sport==="strength"
     ? [...new Set(((e.data&&e.data.exercises)||[]).map(x=>PARTS[x.part]?PARTS[x.part].n:""))].filter(Boolean).join(" · ")
-    : e.sport==="hyrox" ? ((e.data&&e.data.mode)==="station"?"站點訓練":"模擬賽")
+    : e.sport==="hyrox" ? ({station:"站點訓練",wod:"自由課表"}[(e.data&&e.data.mode)]||"模擬賽")
     : ((e.data&&(e.data.place||e.data.name))||"");
   if(sub) t.appendChild(el("span",{class:"tag"},sub));
   t.appendChild(el("span",{class:"dt"},md(e.date)));
@@ -1374,6 +1389,13 @@ function detailRows(e){
   rows.push(["日期",mdw(e.date)]);
   rows.push(["時長",num(e.duration)>0?e.duration+" 分鐘":"沒有填"]);
   rows.push(["自覺強度",e.rpe==null||e.rpe===""?"沒有填":"RPE "+e.rpe]);
+  if(e.sport==="hyrox"&&d.mode==="wod"){
+    const w=d.wod||{};
+    rows.push(["型態",w.type||""]);
+    if(num(w.cap)) rows.push(["時間上限",num(w.cap)+" 分鐘"]);
+    if(w.name) rows.push(["課表名稱",w.name]);
+    const res=hxWodResult(w); if(res) rows.push(["成績",res]);
+  }
   if(["run","bike","swim","climb","hike","badminton"].includes(e.sport)){
     DETAIL_KEYS.forEach(([k,lab])=>{
       const v=d[k]; if(v==null||v==="") return;
@@ -1423,6 +1445,16 @@ function openEntrySheet(e){
         s.appendChild(el("div",{style:"font-size:var(--fs-sm);color:var(--ink2)"},
           x.sets.map((st,i)=>(i+1)+". "+setStr(x,st)).join("　")));
       });
+    }
+    if(e.sport==="hyrox"&&e.data&&e.data.mode==="wod"){
+      const w=e.data.wod||{}, wm=(w.moves||[]).filter(m=>m&&m.n);
+      if(w.scheme) s.appendChild(el("div",{style:"font-size:var(--fs-sm);color:var(--ink2);margin-top:12px"},"次數設計："+w.scheme));
+      if(wm.length){
+        s.appendChild(el("div",{style:"font-weight:600;margin-top:12px"},"動作"));
+        const ol=el("ol",{class:"workout-mvlist"});
+        wm.forEach(m=>ol.appendChild(el("li",null,mvStr(m))));
+        s.appendChild(ol);
+      }
     }
     const mv=(e.data&&Array.isArray(e.data.moves))?e.data.moves.filter(m=>m&&m.n):[];
     if(mv.length&&(e.sport==="crossfit"||e.sport==="hiit")){
@@ -2723,9 +2755,99 @@ function hxTotal(d){ const s=hxSplits(d); return s.sum||num(d.manualTotal); }
 
 function renderHyrox(box,d){
   hxDefaults(d);
-  box.appendChild(segCtl([["full","完整模擬"],["station","站點訓練"]],d.mode,
+  box.appendChild(segCtl([["full","完整模擬"],["station","站點訓練"],["wod","自由課表"]],d.mode,
     k=>{ d.mode=k; renderLog(); },"margin:4px 0 14px"));
-  if(d.mode==="full") hxFull(box,d); else hxStation(box,d);
+  if(d.mode==="full") hxFull(box,d); else if(d.mode==="wod") hxWod(box,d); else hxStation(box,d);
+}
+
+/* 自由課表：教練每次換組合（含跑步），型態 AMRAP / For Time / EMOM…，成績 輪數＋次數 */
+const MV_UNITS=[["r","次"],["m","m"],["cal","cal"]];
+const MV_DIST=new Set(["跑步","滑雪機","划船機","雪橇推","雪橇拉","波比跳遠","農夫走路（HYROX）","沙袋弓箭步","農夫走路"]);
+function hxWodOf(d){
+  if(!d.wod||typeof d.wod!=="object") d.wod={};
+  const w=d.wod;
+  if(!w.type) w.type=WOD_TYPES[1];
+  if(!Array.isArray(w.moves)) w.moves=[];
+  return w;
+}
+function mvAmt(m){
+  if(m.reps===""||m.reps==null) return "";
+  const u=m.u||"r"; return m.reps+(u==="m"?" m":u==="cal"?" cal":" 次");
+}
+function mvStr(m){ return m.n+(mvAmt(m)?" "+mvAmt(m):"")+(m.kg!==""&&m.kg!=null&&num(m.kg)?" · "+m.kg+" kg":""); }
+function hxWodResult(w){
+  const i=wodIdx(w.type);
+  if((i===0||i===3) && w.time) return fmtT(w.time);
+  if(i===1 && (num(w.rounds)||num(w.extra))) return num(w.rounds)+" 輪 + "+num(w.extra)+" 次";
+  if(i===2 && num(w.rounds)) return num(w.rounds)+" 輪";
+  return w.result||"";
+}
+function hxWodSummary(w){
+  const t=String(w.type||"").replace(/（.*）/,"").trim();
+  const ty=(String(w.type||"").match(/（(.*)）/)||[])[1]||t;
+  return [w.name||"", ty+(num(w.cap)?" "+num(w.cap)+" 分":""), hxWodResult(w)].filter(Boolean).join(" · ");
+}
+function hxWod(box,d){
+  const w=hxWodOf(d);
+  box.appendChild(el("div",{class:"sub field-hint",id:"hxw-sum"},hxWodSummary(w)||"教練的課表：選型態、加動作，最後填成績"));
+  const paint=()=>{ const s=$("#hxw-sum"); if(s) s.textContent=hxWodSummary(w)||"教練的課表：選型態、加動作，最後填成績"; };
+  box.appendChild(el("div",{class:"lab"},"型態"));
+  box.appendChild(chipRow(WOD_TYPES,w.type,x=>{ w.type=x; renderLog(); }));
+  const capF=fieldInput("時間上限（分鐘）","number",w.cap||"",x=>{ w.cap=x; paint();
+    const i=wodIdx(w.type); if(num(x)>0 && i!==0 && i!==3) setDuration(Math.round(num(x))); },"25",{inputmode:"numeric"});
+  box.appendChild(el("div",{class:"fgrid",style:"margin-top:12px"})).append(
+    fieldInput("課表名稱","text",w.name||"",x=>{ w.name=x; paint(); },"選填"), capF);
+  box.appendChild(fieldInput("次數設計","text",w.scheme||"",x=>w.scheme=x,"例：Tree 1 / 2-1 / 3-2-1 / 4-3-2-1"));
+
+  box.appendChild(el("div",{class:"lab"},"動作"));
+  if(!w.moves.length) box.appendChild(el("div",{class:"sub"},"依白板順序加入動作；跑步、划船這類可以改記公尺或卡路里"));
+  w.moves.forEach((m,i)=>{
+    const r=el("div",{class:"mvrow workout-mvrow"});
+    const top=el("div",{class:"workout-mvtop"});
+    const t=el("div",{class:"mvt"}); t.appendChild(el("b",null,(i+1)+". "+m.n)); top.appendChild(t);
+    if(exInfo(m.n)){
+      const tb=el("button",{class:"tut",title:"看教學"},"▶ 教學");
+      tb.addEventListener("click",()=>openTutorial(m.n,"log"));
+      top.appendChild(tb);
+    }
+    const x=el("button",{class:"ok",title:"移除","aria-label":"移除 "+m.n},"✕");
+    x.addEventListener("click",()=>{ w.moves.splice(i,1); renderLog(); });
+    top.appendChild(x);
+    r.appendChild(top);
+    const u=m.u||"r";
+    const ctl=el("div",{class:"workout-mvctl"});
+    const amt=el("input",{type:"number",inputmode:"decimal",class:"nin",placeholder:u==="m"?"350":u==="cal"?"15":"12","aria-label":m.n+" 數量"});
+    if(m.reps!==""&&m.reps!=null) amt.value=m.reps;
+    amt.addEventListener("change",()=>{ m.reps=amt.value; });
+    const ub=el("button",{type:"button",class:"workout-mvu","aria-label":"單位："+(MV_UNITS.find(x=>x[0]===u)||MV_UNITS[0])[1]+"，點一下切換"},
+      (MV_UNITS.find(x=>x[0]===u)||MV_UNITS[0])[1]+" ⇄");
+    ub.addEventListener("click",()=>{ const k=MV_UNITS.findIndex(x=>x[0]===u); m.u=MV_UNITS[(k+1)%MV_UNITS.length][0]; renderLog(); });
+    const kg=el("input",{type:"number",inputmode:"decimal",class:"nin",placeholder:"選填","aria-label":m.n+" 重量"});
+    if(m.kg!==""&&m.kg!=null) kg.value=m.kg;
+    kg.addEventListener("change",()=>{ m.kg=kg.value; });
+    ctl.append(amt,ub,el("span",{class:"x"},"重量"),kg,el("span",{class:"x"},"kg"));
+    r.appendChild(ctl);
+    box.appendChild(r);
+  });
+  const add=el("button",{class:"btn wide",style:"margin-top:4px"},"＋ 加入動作");
+  add.addEventListener("click",()=>movePicker(n=>{ w.moves.push({n,kg:"",reps:"",u:MV_DIST.has(n)?"m":"r"}); renderLog(); },"hyrox"));
+  box.appendChild(add);
+
+  const i=wodIdx(w.type);
+  box.appendChild(el("div",{class:"lab"},"成績"));
+  if(i===0||i===3){
+    const f=el("div",{class:"field"}); f.appendChild(el("label",null,"完成時間"));
+    f.appendChild(timeInput(w.time,v=>{ w.time=v; paint(); if(v) setDuration(Math.max(1,Math.round(v/60))); },"18:42","tin-lg"));
+    box.appendChild(f);
+  } else if(i===1){
+    box.appendChild(el("div",{class:"fgrid"})).append(
+      fieldInput("完成輪數","number",w.rounds||"",x=>{ w.rounds=x; paint(); },"1",{inputmode:"numeric"}),
+      fieldInput("額外次數","number",w.extra||"",x=>{ w.extra=x; paint(); },"57",{inputmode:"numeric"}));
+  } else if(i===2){
+    box.appendChild(fieldInput("完成輪數","number",w.rounds||"",x=>{ w.rounds=x; paint(); },"10",{inputmode:"numeric"}));
+  } else {
+    box.appendChild(fieldInput("成績","text",w.result||"",x=>{ w.result=x; paint(); },"自由填寫"));
+  }
 }
 
 /* 5e / 6c：8 跑 + 8 站分段 */
@@ -3139,10 +3261,17 @@ function movePicker(onPick,startPart){
         names=Object.values(EX_INDEX).filter(x=>(x.n+x.en).toLowerCase().includes(ql)).map(x=>x.n);
         Object.values(DB.customExercises).forEach(a=>(a||[]).forEach(n=>{ if(n.toLowerCase().includes(ql)&&!names.includes(n)) names.push(n); }));
         const own=el("button",{class:"rowcard"});
-        const t=el("div",{class:"t"}); t.appendChild(el("b",null,"加入「"+q+"」")); t.appendChild(el("span",{class:"tag tag-badge"},"自訂"));
+        const t=el("div",{class:"t"}); t.appendChild(el("b",null,"加入「"+q+"」")); t.appendChild(el("span",{class:"tag tag-badge"},"存到「"+PARTS[part].n+"」"));
         own.appendChild(t);
-        own.addEventListener("click",()=>{ closeSheet(); onPick(q); });
-        list.appendChild(own);
+        own.addEventListener("click",()=>{
+          const name=q.trim(); closeSheet(); if(!name) return;
+          // 自己輸入的動作存進自訂動作（放在目前選的分類），下次搜尋或在分類裡就找得到
+          if(!EX_INDEX[name] && !Object.keys(DB.customExercises).some(k=>(DB.customExercises[k]||[]).includes(name))){
+            DB.customExercises[part]=(DB.customExercises[part]||[]).concat(name); save();
+            setTimeout(()=>toast("已把「"+name+"」存到「"+PARTS[part].n+"」的自訂動作"),300);
+          }
+          onPick(name); });
+        if(!names.includes(q.trim())) list.appendChild(own);         // 已經有同名的動作就不再顯示「加入」
       } else names=(EX[part]||[]).map(x=>x.n).concat((DB.customExercises[part]||[]).filter(n=>!EX_INDEX[n]));
       names.forEach(n=>{
         const b=el("button",{class:"rowcard"});
@@ -3162,6 +3291,7 @@ function movePicker(onPick,startPart){
 function describeExt(e){
   const d=e.data||{};
   if(e.sport==="hyrox"){
+    if(d.mode==="wod") return ["自由課表", hxWodSummary(hxWodOf(Object.assign({},d,{wod:Object.assign({},d.wod)})))].filter(Boolean).join(" · ");
     if((d.mode||"full")==="full"){
       const dd=Object.assign({},d); hxDefaults(dd);
       return ["模擬賽", dd.div+" "+gLabel(dd.g), fmtT(hxTotal(dd)), d.hr?"心率 "+d.hr:""].filter(Boolean).join(" · ");
@@ -3183,6 +3313,18 @@ function beforeSaveExt(Lg){
   const d=Lg.data||(Lg.data={});
   if(Lg.sport==="hyrox"){
     hxDefaults(d);
+    if(d.mode==="wod"){
+      const w=hxWodOf(d);
+      w.moves=w.moves.filter(m=>m&&m.n);
+      if(!w.moves.length && !hxWodResult(w) && !Lg.duration){ toast("請加入動作或填成績"); return false; }
+      if(!Lg.duration){
+        const i=wodIdx(w.type);
+        if((i===0||i===3) && w.time) Lg.duration=String(Math.max(1,Math.round(w.time/60)));
+        else if(num(w.cap)>0) Lg.duration=String(Math.round(num(w.cap)));
+      }
+      Object.keys(d).forEach(k=>{ if(k!=="mode"&&k!=="wod"&&k!=="hr") delete d[k]; });
+      return true;
+    }
     if(d.mode==="full"){
       const t=hxTotal(d);
       if(!t){ toast("請至少填總時間，或其中一段分段"); return false; }
@@ -3221,6 +3363,7 @@ function logHasContent(Lg){
   if(Lg.duration||Lg.note) return true;
   const d=Lg.data||{};
   if(Lg.sport==="hyrox"){
+    if(d.mode==="wod"){ const w=d.wod||{}; return (w.moves||[]).length>0||!!w.name||!!w.time||!!num(w.rounds)||!!w.result; }
     if((d.runs||[]).some(Boolean)||(d.st||[]).some(Boolean)||d.rox||d.manualTotal||d.total||d.hr) return true;
     return Object.values(d.blocks||{}).some(a=>(a||[]).some(s=>s.t||s.d||s.kg));
   }
@@ -3814,6 +3957,19 @@ function renderHyroxStats(v){
         v.appendChild(r);
       });
     }
+  }
+  const wods=hx.filter(e=>e.data.mode==="wod").sort((a,b)=>b.date.localeCompare(a.date));
+  if(wods.length){
+    v.appendChild(el("div",{class:"sub",style:"margin:14px 0 4px"},"自由課表"));
+    wods.slice(0,6).forEach(e=>{
+      const w=e.data.wod||{};
+      const r=el("div",{class:"prrow"});
+      const ty=(String(w.type||"").match(/（(.*)）/)||[])[1]||w.type||"";
+      r.appendChild(el("span",{class:"nm"},md(e.date)+" · "+[w.name,ty+(num(w.cap)?" "+num(w.cap):"")].filter(Boolean).join(" · ")));
+      r.appendChild(el("span",{class:"v"},hxWodResult(w)||"—"));
+      r.appendChild(el("span",{class:"u"},""));
+      v.appendChild(r);
+    });
   }
   const withRun=st.filter(e=>hxRunAvg(e.data));
   if(withRun.length){
