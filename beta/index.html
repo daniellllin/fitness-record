@@ -649,7 +649,7 @@ details.how{margin-top:8px}details.how summary{font-size:var(--fs-sm);color:var(
    M1：手機版介面、重訓逐組輸入、內建動作教學
    M2：HYROX、間歇與混合健身改版、賽事、週報
    ============================================================ */
-const APP = { beta:true, ver:"m4-beta.43" };
+const APP = { beta:true, ver:"m4-beta.44" };
 
 const SPORTS = {
   strength:{ n:"重量訓練", ico:"🏋️" },
@@ -2316,6 +2316,26 @@ function renderHistory(){
   if(!rows.length){ v.appendChild(el("div",{class:"empty"},"沒有符合的紀錄")); return; }
   v.appendChild(el("div",{class:"sub",style:"margin:0 0 10px"},
     rows.length+" 筆 · 合計 "+fmt(rows.reduce((a,e)=>a+num(e.duration),0)/60)+" 小時"));
+  const pend=Sparky.on()?SparkyEx.pending():[];
+  if(pend.length){
+    const bar=el("div",{class:"workout-sx warn",style:"margin:0 0 12px"});
+    bar.appendChild(el("b",null,"Sparky"));
+    const txt=el("span",null,Sparky.acctHold?"有 "+pend.length+" 筆運動還沒送到 Sparky（帳號待確認，先到首頁上方確認）":"有 "+pend.length+" 筆運動還沒送到 Sparky");
+    bar.appendChild(txt);
+    if(!Sparky.acctHold){
+      const sb=el("button",{class:"btn sm"},"一次補送");
+      sb.addEventListener("click",async()=>{
+        sb.disabled=true; sb.textContent="送出中…";
+        try{
+          const r=await SparkyEx.sendAll((i,n)=>{ sb.textContent="送出中 "+i+"/"+n; });
+          toast("補送完成：成功 "+r.ok+" 筆"+(r.fail?"，失敗 "+r.fail+" 筆（"+r.err+"）":"")+(r.skip?"，略過 "+r.skip+" 筆":""));
+        }catch(x){ toast("補送失敗："+(x.message||x)); }
+        renderHistory();
+      });
+      bar.appendChild(sb);
+    }
+    v.appendChild(bar);
+  }
   let lastMonth="";
   rows.forEach(e=>{
     const mk=e.date.slice(0,7);
@@ -4101,7 +4121,51 @@ Sparky.restore=async function(){
     return true;
   }catch(e){ return false; }
 };
-Sparky.range=async function(a,b){ const d=await this.cached("/api/daily-summary/range?startDate="+a+"&endDate="+b); return (d&&d.days)||[]; };
+/* 運動消耗去掉重複計算（m4-beta.44）
+   Sparky 一天的運動消耗＝max(Apple 健康的 Active Calories, 運動紀錄加總＋步數)。
+   但同一次運動常被 Apple 健康帶進兩筆（手錶、手機各一筆），步數也已經包含在 Active Calories 裡，
+   Sparky 選「運動紀錄＋步數」那天就會多算。這裡重算：
+   - 有 Active Calories：max(Active Calories, 去重後的運動紀錄)，不另加步數
+   - 沒有 Active Calories：去重後的運動紀錄＋步數
+   去重：同名、開始時間差 5 分鐘內、時長差 3 分鐘內，只算一筆 */
+function exName(x){ return String(x&&(x.exercise_name||(x.exercise_snapshot&&x.exercise_snapshot.name)||x.name)||""); }
+function hhmmMin(t){ const m=/^(\d{1,2}):(\d{2})/.exec(String(t||"")); return m?(+m[1])*60+(+m[2]):null; }
+function burnOfDay(day,entries){
+  let active=0; const ws=[];
+  (entries||[]).forEach(x=>{
+    const k=num(x.calories_applied!=null?x.calories_applied:x.calories_burned);
+    if(exName(x)==="Active Calories") active+=k;
+    else ws.push({n:exName(x),t:hhmmMin(x.entry_time),d:num(x.duration_minutes),k});
+  });
+  const kept=[];
+  ws.forEach(w=>{
+    const dup=kept.find(o=>o.n===w.n&&Math.abs(o.d-w.d)<=3&&((o.t==null&&w.t==null)||(o.t!=null&&w.t!=null&&Math.abs(o.t-w.t)<=5)));
+    if(dup){ if(w.k>dup.k) dup.k=w.k; } else kept.push(w);
+  });
+  const work=kept.reduce((a,w)=>a+w.k,0);
+  return {burned:Math.round(active>0?Math.max(active,work):work+num(day&&day.stepCalories)),active:Math.round(active),work:Math.round(work),dups:ws.length-kept.length};
+}
+Sparky.fixBurn=async function(x){
+  if(!x||x._burnFixed) return x;
+  x._burnFixed=1;
+  if(x.exerciseSource!=="logged"||!(num(x.burned)>0)) return x;      // Sparky 用 Active Calories 那天不會多算
+  try{
+    const es=await this.cached("/api/exercise-entries/by-date?selectedDate="+String(x.date).slice(0,10));
+    const b=burnOfDay(x,Array.isArray(es)?es:[]);
+    if(b.burned<num(x.burned)){
+      x.sparkyBurned=num(x.burned); x.burnFix=b;
+      x.remaining=num(x.remaining)-(num(x.burned)-b.burned);
+      x.burned=b.burned;
+    }
+  }catch(e){}
+  return x;
+};
+Sparky.range=async function(a,b){
+  const d=await this.cached("/api/daily-summary/range?startDate="+a+"&endDate="+b);
+  const days=(d&&d.days)||[];
+  await Promise.all(days.map(x=>this.fixBurn(x)));
+  return days;
+};
 Sparky.day=function(ds){ return this.cached("/api/daily-summary?date="+ds); };
 /* 從當天的飲食項目加總三大營養素。
    Sparky 的項目有兩種可能的存法（已是實際攝取量／每份的量），
@@ -5103,7 +5167,7 @@ function dayEnergy(d,rate){
   let ok=null;
   if(eaten>0) ok = rate<0 ? eaten<=target+50 : rate>0 ? eaten>=target-50 : Math.abs(diff)<=200;
   const ds=String(d.date).slice(0,10);
-  return {date:ds,bmr,burned,eaten,tdee,target,diff,ok,train:burned>=100||workoutOn(ds),G};
+  return {date:ds,bmr,burned,eaten,tdee,target,diff,ok,train:burned>=100||workoutOn(ds),G,sparkyBurned:d.sparkyBurned||null,burnFix:d.burnFix||null};
 }
 Sparky.energy=async function(){
   const t0=today();
@@ -5133,6 +5197,8 @@ function energyBlock(){
     box.appendChild(k);
     box.appendChild(el("div",{class:"sub",style:"margin-top:2px"},
       "休息日 "+kc(D.G.keep)+" ＋ 今天運動 "+kc(D.burned)+" · 階段："+rateName(E.rate)+(D.G.adj?"（"+signKc(D.G.adj)+"／天）":"")));
+    if(D.sparkyBurned) box.appendChild(el("div",{class:"sub",style:"margin-top:2px"},
+      "今天運動已扣掉重複計算（Sparky 原本算 "+kc(D.sparkyBurned)+(D.burnFix&&D.burnFix.dups?"，有 "+D.burnFix.dups+" 筆重複的 Apple 健康運動":"")+"）"));
     if(E.noProfile) box.appendChild(el("div",{class:"sub",style:"margin-top:2px;color:var(--warn-ink)"},"Sparky 個人資料還沒填出生日期或性別，BMR 是估的"));
     if(!E.ready) box.appendChild(el("div",{class:"sub",style:"margin-top:2px;color:var(--warn-ink)"},"Sparky 的熱量目標還沒改成每日計算，請按下方設定"));
     // 最近 7 天
@@ -5398,7 +5464,35 @@ const SparkyEx={
       if(changed){ Sparky.reset(); if(view==="home"||view==="stats"||view==="food") rerenderView(); }
     } finally { this._busy=false; }
   },
-  maybeSync(){ if(Sparky.on()&&!Auth.offline&&Date.now()-this._last>15*60e3) this.syncRecent(7).catch(()=>{}); }
+  maybeSync(){ if(Sparky.on()&&!Auth.offline&&Date.now()-this._last>15*60e3) this.syncRecent(7).catch(()=>{}); },
+  /* 還沒送到 Sparky、可以送的紀錄（手動記的、有時長） */
+  pending(){
+    return DB.entries.filter(e=>e&&e.src!=="health"&&SPORTS[e.sport]&&num(e.duration)>0&&!(DB.deleted&&DB.deleted[e.id])&&
+      (()=>{ const m=DB.sx[e.id]; return !(m&&((m.id&&!m.stale)||m.hk)); })());
+  },
+  /* 一次補送全部：照日期一天一天送，回傳 {ok,fail,skip} */
+  async sendAll(onStep){
+    if(!Sparky.on()) throw new Error("這台裝置沒有連接 Sparky");
+    if(Sparky.acctHold) throw new Error("Sparky 帳號待確認，暫停寫入");
+    if(this._busy) throw new Error("正在同步，稍後再試");
+    this._busy=true;
+    const res={ok:0,fail:0,skip:0,err:""};
+    try{
+      const es=this.pending().sort((a,b)=>a.date.localeCompare(b.date));
+      const dates=[...new Set(es.map(e=>e.date))]; let i=0;
+      for(const d of dates){
+        let list=null;
+        try{ list=await this.dayEntries(d); }catch(x){ es.filter(e=>e.date===d).forEach(()=>{ res.fail++; i++; }); res.err=x.message||String(x); continue; }
+        for(const e of es.filter(x=>x.date===d)){
+          i++; if(onStep) onStep(i,es.length);
+          try{ await this.syncOne(e,list); const m=DB.sx[e.id]; if(m&&(m.id||m.hk)) res.ok++; else res.skip++; }
+          catch(x){ res.fail++; res.err=x.message||String(x); }
+        }
+      }
+      Sparky.reset();
+    } finally { this._busy=false; }
+    return res;
+  }
 };
 
 /* ============================================================
