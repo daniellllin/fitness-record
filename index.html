@@ -649,7 +649,7 @@ details.how{margin-top:8px}details.how summary{font-size:var(--fs-sm);color:var(
    M1：手機版介面、重訓逐組輸入、內建動作教學
    M2：HYROX、間歇與混合健身改版、賽事、週報
    ============================================================ */
-const APP = { beta:false, ver:"m4.11" };
+const APP = { beta:false, ver:"m4.12" };
 
 const SPORTS = {
   strength:{ n:"重量訓練", ico:"🏋️" },
@@ -1116,7 +1116,13 @@ const WOD_BENCH = [
 const EX_INDEX = {};
 PART_KEYS.forEach(p=> (EX[p]||[]).forEach(x=>{ EX_INDEX[x.n] = Object.assign({part:p}, x); }));
 function exInfo(name){ return EX_INDEX[name] || null; }
-function exPart(name){ const i=exInfo(name); return i?i.part:null; }
+function customPart(name,db){
+  const ce=(db||(typeof DB!=="undefined"&&DB)||{}).customExercises||{};
+  let hit=null;
+  for(const k in ce){ if((ce[k]||[]).includes(name)){ if(k!=="full") return k; hit=k; } }   // 同名放在多個分類時，優先用不是「全身」的
+  return hit;
+}
+function exPart(name){ const i=exInfo(name); return i?i.part:customPart(name); }
 /* 次數／秒數：內建標 dur 的動作（預設秒）與自訂動作（預設次）可以切換，記在每筆紀錄的動作上（x.u="s"|"r"）
    記秒數時 reps 欄位存秒數，重量是額外負重、可留空，不算進訓練量與個人紀錄 */
 function exCanTime(name){ const i=exInfo(name); return i ? !!i.dur : true; }
@@ -1184,6 +1190,16 @@ function normalize(d){
     d.tplSeed=TPL_SEED;
   }
   d.customExercises=d.customExercises||{};
+  d.entries.forEach(e=>{
+    if(!e||e.sport!=="strength"||!e.data||!Array.isArray(e.data.exercises)) return;
+    let ch=false;
+    e.data.exercises.forEach(x=>{
+      if(x&&x.part==="full"&&!(typeof EX_INDEX!=="undefined"&&EX_INDEX[x.name])){
+        const p=customPart(x.name,d); if(p&&p!=="full"){ x.part=p; ch=true; }
+      }
+    });
+    if(ch) e.updatedAt=new Date().toISOString();
+  });
   d.exLinks=(d.exLinks&&typeof d.exLinks==="object")?d.exLinks:{};      // 自訂動作名稱 → 動作庫 id（用來顯示示範圖）
   d.deleted=d.deleted||{};
   d.sx=(d.sx&&typeof d.sx==="object")?d.sx:{};            // 運動紀錄 → Sparky 運動紀錄的對應（entryId → {id,kcal} 或 {hk:1}）
@@ -1615,13 +1631,13 @@ function lastSetsFor(name){
   for(const e of list){ if(L&&L.editId&&e.id===L.editId) continue; const x=((e.data&&e.data.exercises)||[]).find(y=>y.name===name); if(x&&x.sets.length) return {sets:x.sets,date:e.date,u:x.u}; }
   return null;
 }
-function addExercise(name, quiet){
+function addExercise(name, quiet, partHint){
   const info=exInfo(name);
   const prev=lastSetsFor(name);
   // t = 使用者真的動過這一組（系統帶入的上次重量不算）
   const sets = prev ? prev.sets.map(s=>({w:s.w,reps:"",done:false,t:false}))
                     : [{w:"",reps:"",done:false,t:false},{w:"",reps:"",done:false,t:false},{w:"",reps:"",done:false,t:false}];
-  const ex={name, part: info?info.part:(exPart(name)||"full"), sets};
+  const ex={name, part: info?info.part:((partHint&&PARTS[partHint]?partHint:null)||exPart(name)||"full"), sets};
   if(exCanTime(name)) ex.u=unitOf({name,u:prev&&prev.u});      // 沿用上次選的次數／秒數
   L.exercises.push(ex);
   if(!quiet){ renderLog(); toast("已加入 "+name); }
@@ -1897,7 +1913,7 @@ function openExercisePicker(){
         b.appendChild(t);
         const lp=lastSetsFor(n);
         if(lp) b.appendChild(el("div",{class:"m"},"上次 "+lp.sets.map(s=>setShort({name:n,u:lp.u},s)).join("　")+" · "+md(lp.date)));
-        b.addEventListener("click",()=>{ closeSheet(); addExercise(n); });
+        b.addEventListener("click",()=>{ closeSheet(); addExercise(n,false,part); });
         list.appendChild(b);
       });
     };
